@@ -1,0 +1,18 @@
+{
+  "model": "Yield-BERT (rxn_yields, rxnfp SmilesClassificationModel)",
+  "checkpoint": "skill/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "dataset": "skill/rxn_yields/data/Buchwald-Hartwig/Dreher_and_Doyle_input_data.xlsx",
+  "sheet": "FullCV_01",
+  "train_split_n": 2767,
+  "train_mean": 32.709613,
+  "train_std": 27.162499,
+  "detected_scale": "zscore",
+  "holdout_n": 1187,
+  "holdout_mae_zscore": 4.21,
+  "holdout_mae_x100": 16.29,
+  "holdout_best_mae": 4.21,
+  "inference_time_seconds": 41.03,
+  "validation_6rows_mae_zscore": 4.86,
+  "validation_6rows_mae_x100": 9.55,
+  "validation_6rows_match_4_86": true
+}

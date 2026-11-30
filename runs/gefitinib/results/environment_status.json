@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-11-27T12:44:15",
+  "target": {
+    "name": "Gefitinib",
+    "cas": "184475-35-2",
+    "mw": 446.91,
+    "canonical_smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+    "inchikey": "XGALLCVXEZPNRQ-UHFFFAOYSA-N"
+  },
+  "system": {
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "environments": {
+    "aizynth-course": {
+      "python": "3.10.22",
+      "rdkit": "2023.09.6",
+      "aizynthfinder": "4.4.1",
+      "xgboost": "3.2.0"
+    },
+    "parrot-cpu": {
+      "python": "3.9.23",
+      "rdkit": "2025.03.5",
+      "torch": "1.13.1",
+      "transformers": "4.18.0"
+    },
+    "synthex": {
+      "python": "3.11.18",
+      "rdkit": "2023.09.6"
+    }
+  },
+  "models_status": {
+    "aizynthfinder": "success (7 solved routes; Route #1, 2 steps, state score 0.9940)",
+    "synthex": "partial/failed at routes stage (strategies generated; Route Builder step 1 ValueError, exit_code=2)",
+    "askcos_v2_fp": "success (Docker askcos-context-recommender:1.0-cpu-arm64)",
+    "parrot": "success (parrot-cpu, USPTO enhance checkpoint)",
+    "yield_bert": "out_of_domain_reference (BH FullCV_01 control MAE 4.86%p after z-score inversion; Gefitinib reference only, not adopted)",
+    "drfp_xgboost": "out_of_domain_reference (BH FullCV_01 control MAE 1.65%p; Gefitinib reference only, not adopted)"
+  },
+  "bonus_status": {
+    "episuite": "success (5 compounds JSON saved)",
+    "mopac": "success (mopac-23.2.5-mac, CHARGES & PM6 pKa=8.225, JOB ENDED NORMALLY)",
+    "rdkit_2d_3d": "success (3 PNGs + 5 3D SDFs saved)",
+    "discovery_studio_3d_cpk": "not_performed_yet (pending lab PC capture)"
+  }
+}

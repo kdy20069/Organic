@@ -6,11 +6,11 @@
 
 `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1` (모델 입력; 주생성물 기준)
 
-아세트산 부산물까지 포함한 화학량론 식은 `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1.CC(=O)O`이다. 원본 AiZynthFinder 반응 노드에는 타깃 제품만 있어 조건 모델 입력은 그 형식을 보존했다. 상세 구조와 출처는 `route_reactions.json`에 있다.
+아세트산 부산물까지 포함한 화학량론 식은 `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1.CC(=O)O`이다. 원본 AiZynthFinder 반응 노드에는 타깃 제품만 있어 조건 모델 입력은 그 형식을 보존했다. 상세 구조와 출처는 `route_reactions.json`에 있고, 이 파일은 runs/acetaminophen/results/ 아래에 상대 경로로 저장됐다.
 
 ## Parrot 조건 예측
 
-Parrot USPTO 체크포인트를 내려받아 압축 해제했고, 체크포인트가 요구하는 USPTO condition-label map도 함께 설치했다. 전용 환경은 `/Users/kdy20069/miniconda3/envs/parrot-cpu` (conda-forge, Python 3.9.23, PyTorch 1.13.1, RDKit 2025.03.5, Transformers 4.18.0, tokenizers 0.12.1, SimpleTransformers 0.63.6, rxnfp 0.1.0)이다. Apple Silicon CPU에서 실제 추론이 성공했고, 원본 CSV에는 후보 15개가 저장됐다. 사용 명령은 저장소의 `inference.py`에 `--gpu -1 --num_workers 1 --inference_batch_size 8`을 전달했다. 상세 stdout/stderr와 종료코드는 `parrot_execution.log`에 보존했다.
+Parrot USPTO 체크포인트를 내려받아 압축 해제했고, 체크포인트가 요구하는 USPTO condition-label map도 함께 설치했다. 전용 환경은 ~/miniconda3/envs/parrot-cpu (conda-forge, Python 3.9.23, PyTorch 1.13.1, RDKit 2025.03.5, Transformers 4.18.0, tokenizers 0.12.1, SimpleTransformers 0.63.6, rxnfp 0.1.0)이다. Apple Silicon CPU에서 실제 추론이 성공했고, 원본 CSV에는 후보 15개가 저장됐다. 사용 명령은 저장소의 `inference.py`에 `--gpu -1 --num_workers 1 --inference_batch_size 8`을 전달했다. 상세 stdout/stderr와 종료코드는 `parrot_execution.log`에 보존했다.
 
 원본 CSV의 상위 3개는 다음과 같다.
 

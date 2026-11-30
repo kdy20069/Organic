@@ -1,11 +1,11 @@
 {
   "checked_roots": [
-    "/Users/kdy20069/Downloads",
-    "/Users/kdy20069/Downloads/유기합성"
+    "~/Downloads",
+    "~/Downloads/유기합성"
   ],
   "findings": {
     "askcos_context_recommender": {
-      "repository": "/Users/kdy20069/Downloads/Organic/skill/context_recommender",
+      "repository": "~/Downloads/Organic/skill/context_recommender",
       "guidance": "repository README; local Docker/Singularity image build, scripts/download_trained_models.sh, service on 9901",
       "runtime_available": true,
       "docker": "Docker Desktop installed; linux/aarch64 engine used",
@@ -15,16 +15,16 @@
       "weight_sources": {
         "v1": {
           "url": "https://www.dropbox.com/scl/fi/97g21iqzxz4gw4l83xjye/v1.tar.gz?rlkey=orny64sno8kd3cbspgbs53qd0&dl=1",
-          "expected_local": "/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v1"
+          "expected_local": "~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v1"
         },
         "v2": {
           "url": "https://www.dropbox.com/scl/fi/9wft0zbxt6xhd3i3myvfo/v2.tar.gz?rlkey=1ltg6ie1vxc2ookeliotuliaq&dl=1",
-          "expected_local": "/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2"
+          "expected_local": "~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2"
         }
       },
       "image_tag_from_readme": "registry.gitlab.com/mlpds_mit/askcosv2/askcos2_core/context_recommender:1.0-cpu",
-      "weights_archive": "/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2.tar.gz",
-      "weights_extracted": "/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2",
+      "weights_archive": "~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2.tar.gz",
+      "weights_extracted": "~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2",
       "built_image": "askcos-context-recommender:1.0-cpu-arm64",
       "build_recipe": "Temporary Dockerfile based on repository Dockerfile; tensorflow-cpu==2.7.4 replaced with tensorflow-aarch64==2.7.4 and conda-forge h5py=3.11 added; repository Dockerfile unchanged",
       "service_status": "prediction completed; container context_recommender stopped (exit 0)",
@@ -45,7 +45,7 @@
           "reagents": [],
           "n_conditions": 3
         },
-        "raw_response_file": "/Users/kdy20069/Downloads/Organic/runs/acetaminophen/results/askcos_raw.json",
+        "raw_response_file": "~/Downloads/Organic/runs/acetaminophen/results/askcos_raw.json",
         "top3": [
           {
             "rank": 1,
@@ -123,7 +123,7 @@
       }
     },
     "parrot": {
-      "repository": "/Users/kdy20069/Downloads/Organic/skill/Parrot",
+      "repository": "~/Downloads/Organic/skill/Parrot",
       "guidance": "README and configs/config_inference_use_uspto.yaml",
       "runtime_environment_present": true,
       "checkpoint_present": true,
@@ -135,7 +135,7 @@
         "Transformers 4.18.0",
         "SimpleTransformers 0.63.6"
       ],
-      "environment": "/Users/kdy20069/miniconda3/envs/parrot-cpu (conda-forge; osx-arm64)",
+      "environment": "~/miniconda3/envs/parrot-cpu (conda-forge; osx-arm64)",
       "runtime_versions": {
         "python": "3.9.23",
         "pytorch": "1.13.1 CPU inference",
@@ -149,11 +149,11 @@
       "checkpoint_archive_bytes": 100979102,
       "checkpoint_archive_sha256": "ecd8d06cf76a66f8d59cc0259d90f9a8083f0851ff693fda4d09554b8b35610c",
       "companion_label_map_present": true,
-      "companion_dataset_archive": "/Users/kdy20069/Downloads/Organic/skill/Parrot/dataset/source_dataset/USPTO_condition_final.zip",
+      "companion_dataset_archive": "~/Downloads/Organic/skill/Parrot/dataset/source_dataset/USPTO_condition_final.zip",
       "companion_dataset_archive_bytes": 535725467,
       "companion_dataset_archive_sha256": "34033a3522784111d5eed4e566a06895f0564dd59325724cce6a2f3e241b006c",
       "prediction_status": "completed; 15 raw candidates generated; top 3 retained in report; CPU inference",
-      "successful_inference_csv": "/Users/kdy20069/Downloads/Organic/runs/acetaminophen/results/parrot_raw.csv",
+      "successful_inference_csv": "~/Downloads/Organic/runs/acetaminophen/results/parrot_raw.csv",
       "candidate_count": 15,
       "top3": [
         {
@@ -174,14 +174,14 @@
       ],
       "checkpoint_download_source": {
         "google_drive_id": "1gFV2KdVKaLCTeb3nrzopyYHXbM0G_cr_",
-        "archive": "/Users/kdy20069/Downloads/Organic/skill/Parrot/outputs/Parrot_train_in_USPTO_Condition_enhance.zip",
-        "extracted_checkpoint": "/Users/kdy20069/Downloads/Organic/skill/Parrot/outputs/Parrot_train_in_USPTO_Condition_enhance"
+        "archive": "~/Downloads/Organic/skill/Parrot/outputs/Parrot_train_in_USPTO_Condition_enhance.zip",
+        "extracted_checkpoint": "~/Downloads/Organic/skill/Parrot/outputs/Parrot_train_in_USPTO_Condition_enhance"
       },
       "inference_command": "conda run -n parrot-cpu python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path <results/parrot_input.txt> --output_path <results/parrot_raw.csv> --num_workers 1 --inference_batch_size 8 --gpu -1",
       "dependency_note": "Parrot inference completed, but pip check reports rxnfp legacy pin mismatches for scipy 1.4.1, scikit-learn 0.23.1, matplotlib 3.2.2 and a PyTorch platform metadata warning; see REPORT.md. Actual imports and CPU prediction succeeded."
     },
     "rxn_yields": {
-      "repository": "/Users/kdy20069/Downloads/Organic/skill/rxn_yields",
+      "repository": "~/Downloads/Organic/skill/rxn_yields",
       "weights_present": true,
       "buchwald_hartwig_fullcv01": "trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
       "environment_present": false,
@@ -189,7 +189,7 @@
       "inference_decision": "skip; target reaction is outside Buchwald-Hartwig training domain per week 13"
     },
     "drfp": {
-      "repository": "/Users/kdy20069/Downloads/Organic/skill/drfp",
+      "repository": "~/Downloads/Organic/skill/drfp",
       "weights_present": true,
       "model": "models/buchwald-hartwig-xgb-model.json",
       "additional_fingerprints": "models/model_data/FullCV_01-2048-3-true.pkl and map file",
@@ -198,8 +198,8 @@
     }
   },
   "other_assets_found": {
-    "aizynthfinder_course_assets": "/Users/kdy20069/Downloads/aizynthfinder-course-assets (unrelated to ASKCOS and Parrot condition checkpoints)",
+    "aizynthfinder_course_assets": "~/Downloads/aizynthfinder-course-assets (unrelated to ASKCOS and Parrot condition checkpoints)",
     "askcos_or_parrot_course_assets_found": false
   },
-  "week13_source": "/Users/kdy20069/Downloads/유기합성/w13_수율과_반응조건_코딩에이전트_활용_실습용.pdf"
+  "week13_source": "~/Downloads/유기합성/w13_수율과_반응조건_코딩에이전트_활용_실습용.pdf"
 }

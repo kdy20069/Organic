@@ -1,6 +1,6 @@
 # ASKCOS context_recommender 실행 준비 요약
 
-대상 저장소: `/Users/kdy20069/Downloads/Organic/skill/context_recommender`
+대상 저장소: `~/Downloads/Organic/skill/context_recommender`
 
 ## 필요한 런타임
 
@@ -12,8 +12,8 @@
 
 | 모델 | 다운로드 주소 | 예상 로컬 디렉터리 |
 |---|---|---|
-| v1 | [v1.tar.gz (Dropbox)](https://www.dropbox.com/scl/fi/97g21iqzxz4gw4l83xjye/v1.tar.gz?rlkey=orny64sno8kd3cbspgbs53qd0&dl=1) | `/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v1/` |
-| v2 | [v2.tar.gz (Dropbox)](https://www.dropbox.com/scl/fi/9wft0zbxt6xhd3i3myvfo/v2.tar.gz?rlkey=1ltg6ie1vxc2ookeliotuliaq&dl=1) | `/Users/kdy20069/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2/` |
+| v1 | [v1.tar.gz (Dropbox)](https://www.dropbox.com/scl/fi/97g21iqzxz4gw4l83xjye/v1.tar.gz?rlkey=orny64sno8kd3cbspgbs53qd0&dl=1) | `~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v1/` |
+| v2 | [v2.tar.gz (Dropbox)](https://www.dropbox.com/scl/fi/9wft0zbxt6xhd3i3myvfo/v2.tar.gz?rlkey=1ltg6ie1vxc2ookeliotuliaq&dl=1) | `~/Downloads/Organic/skill/context_recommender/app/resources/models/context/v2/` |
 
 저장소가 제공하는 자동 다운로드 명령은 작업 디렉터리를 저장소 루트로 두고 `sh scripts/download_trained_models.sh`입니다. 두 다운로드가 끝나면 압축 파일을 스크립트가 지정한 `app/resources/models/context/`에 각각 풉니다.
 

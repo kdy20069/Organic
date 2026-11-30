@@ -1,0 +1,143 @@
+{
+  "target_name": "Gefitinib",
+  "cas": "184475-35-2",
+  "inchikey": "XGALLCVXEZPNRQ-UHFFFAOYSA-N",
+  "target_smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+  "selected_route_rank": 1,
+  "selected_steps": [
+    {
+      "step": 1,
+      "type": "C-N커플링(Ar-Cl)",
+      "is_cn": true,
+      "reactants": [
+        "Nc1ccc(F)c(Cl)c1",
+        "COc1cc2ncnc(Cl)c2cc1O"
+      ],
+      "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+      "forward_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2ncnc(Cl)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+    },
+    {
+      "step": 2,
+      "type": "O-알킬화(에터형성)",
+      "is_cn": false,
+      "reactants": [
+        "ClCCCN1CCOCC1",
+        "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+      ],
+      "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+      "forward_smiles": "ClCCCN1CCOCC1.COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"
+    }
+  ],
+  "top3_routes": [
+    {
+      "rank": 1,
+      "solved": true,
+      "state_score": 0.9940398539,
+      "num_steps": 2,
+      "steps": [
+        {
+          "step": 1,
+          "type": "C-N커플링(Ar-Cl)",
+          "is_cn": true,
+          "reactants": [
+            "Nc1ccc(F)c(Cl)c1",
+            "COc1cc2ncnc(Cl)c2cc1O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+          "forward_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2ncnc(Cl)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+        },
+        {
+          "step": 2,
+          "type": "O-알킬화(에터형성)",
+          "is_cn": false,
+          "reactants": [
+            "ClCCCN1CCOCC1",
+            "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+          "forward_smiles": "ClCCCN1CCOCC1.COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "solved": true,
+      "state_score": 0.9865529289,
+      "num_steps": 3,
+      "steps": [
+        {
+          "step": 1,
+          "type": "기타변환",
+          "is_cn": false,
+          "reactants": [
+            "Nc1ccc(F)c(Cl)c1",
+            "COc1cc2nc[nH]c(=O)c2cc1OC(C)=O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC(C)=O",
+          "forward_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2nc[nH]c(=O)c2cc1OC(C)=O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC(C)=O"
+        },
+        {
+          "step": 2,
+          "type": "기타변환",
+          "is_cn": false,
+          "reactants": [
+            "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC(C)=O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+          "forward_smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC(C)=O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+        },
+        {
+          "step": 3,
+          "type": "O-알킬화(에터형성)",
+          "is_cn": false,
+          "reactants": [
+            "ClCCCN1CCOCC1",
+            "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+          "forward_smiles": "ClCCCN1CCOCC1.COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "solved": true,
+      "state_score": 0.9865529289,
+      "num_steps": 3,
+      "steps": [
+        {
+          "step": 1,
+          "type": "C-N커플링(Ar-Cl)",
+          "is_cn": true,
+          "reactants": [
+            "Nc1ccc(F)c(Cl)c1",
+            "COc1cc2ncnc(Cl)c2cc1OC"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC",
+          "forward_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2ncnc(Cl)c2cc1OC>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC"
+        },
+        {
+          "step": 2,
+          "type": "기타변환",
+          "is_cn": false,
+          "reactants": [
+            "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+          "forward_smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OC>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+        },
+        {
+          "step": 3,
+          "type": "O-알킬화(에터형성)",
+          "is_cn": false,
+          "reactants": [
+            "ClCCCN1CCOCC1",
+            "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O"
+          ],
+          "product": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+          "forward_smiles": "ClCCCN1CCOCC1.COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"
+        }
+      ]
+    }
+  ]
+}

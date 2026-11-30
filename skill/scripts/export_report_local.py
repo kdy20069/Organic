@@ -133,16 +133,18 @@ def split_table_row(line: str) -> list[str]:
     s = line.strip()
     if s.startswith("|"):
         s = s[1:]
-    if s.endswith("|"):
+    if s.endswith("|") and len(s) > 0:
         s = s[:-1]
     return [c.strip() for c in s.split("|")]
 
 
-def parse_markdown(md_text: str):
+def parse_markdown(md_text: str) -> tuple[list[tuple[str, object]], str | None, set[str]]:
     lines = md_text.splitlines()
-    blocks = []
+    blocks: list[tuple[str, object]] = []
     i = 0
     n = len(lines)
+    parse_first_h1: str | None = None
+    theme_tokens: set[str] = set()
 
     while i < n:
         line = lines[i]
@@ -159,21 +161,34 @@ def parse_markdown(md_text: str):
 
         if stripped.startswith("# "):
             blocks.append(("h1", stripped[2:].strip()))
+            if parse_first_h1 is None:
+                parse_first_h1 = stripped[2:].strip()
+            tokens = re.split(r"\s+", stripped[2:].strip().lower())
+            theme_tokens.update(t for t in tokens if len(t) >= 3)
             i += 1
             continue
 
         if stripped.startswith("## "):
             blocks.append(("h2", stripped[3:].strip()))
+            tokens = re.split(r"\s+", stripped[3:].strip().lower())
+            theme_tokens.update(t for t in tokens if len(t) >= 3)
             i += 1
             continue
 
         if stripped.startswith("### "):
             blocks.append(("h3", stripped[4:].strip()))
+            tokens = re.split(r"\s+", stripped[4:].strip().lower())
+            theme_tokens.update(t for t in tokens if len(t) >= 3)
             i += 1
             continue
 
         if "|" in stripped and i + 1 < n and SEP_ROW_RE.match(lines[i + 1].strip()):
             header = split_table_row(lines[i])
+            sep_row = split_table_row(lines[i + 1])
+            ncols_expected = len(header)
+            if len(sep_row) != ncols_expected:
+                i += 1
+                continue
             rows = []
             i += 2
             while i < n and lines[i].strip() and "|" in lines[i]:
@@ -225,7 +240,7 @@ def parse_markdown(md_text: str):
 
         blocks.append(("para", para_lines))
 
-    return blocks
+    return blocks, parse_first_h1, theme_tokens
 
 
 def compute_col_widths(header: list[str], rows: list[list[str]], avail_w: float) -> list[float]:
@@ -250,11 +265,11 @@ def compute_col_widths(header: list[str], rows: list[list[str]], avail_w: float)
 
         if "순위" in h_text:
             score = 8.0
-        elif any(k in h_text for k in ("CAS", "온도(K)", "온도(°C)", "score", "ASKCOS 온도")):
+        elif any(k in h_text for k in ("CAS", "온도(K)", "온도(°C)", "score", "ASKCOS 온도", "점수")):
             score = max(min(score, 17.5), 14.5)
-        elif any(k in h_text for k in ("역할", "실행")):
+        elif any(k in h_text for k in ("역할", "실행", "최종 1순위 권장안")):
             score = max(min(score, 22.0), 17.5)
-        elif any(k in h_text for k in ("저장소", "화학 검토", "성분", "종료 상태")):
+        elif any(k in h_text for k in ("저장소", "화학 검토", "성분", "종료 상태", "권장안", "권장 조건", "1순위 권장 조건")):
             score = max(score, 32.0)
 
         weights.append(max(score, 6.0))
@@ -274,9 +289,10 @@ def compute_col_widths(header: list[str], rows: list[list[str]], avail_w: float)
 
 
 class NumberedCanvas(canvas.Canvas):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, footer_title: str, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
+        self._footer_title = footer_title
 
     def showPage(self):
         self._saved_page_states.append(dict(self.__dict__))
@@ -297,17 +313,26 @@ class NumberedCanvas(canvas.Canvas):
         self.setStrokeColor(BORDER)
         self.setLineWidth(0.5)
         self.line(18 * mm, 13 * mm, w - 18 * mm, 13 * mm)
-        self.setFont("KorReg", 8)
+        footer_title = getattr(self, "_footer_title", "보고서")
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        start_x = 18 * mm
+        right_part_width = stringWidth(f"{page_num} / {total_pages}", "KorReg", 8) * 1.2
+        available_width = (w - 18 * mm) - start_x - right_part_width - 6 * mm
+        font_size = 8
+        while font_size > 4 and stringWidth(footer_title, "KorReg", font_size) > available_width:
+            font_size -= 0.25
+        self.setFont("KorReg", font_size)
         self.setFillColor(TEXT_MUTED)
-        self.drawString(18 * mm, 9 * mm, "아세트아미노펜 AI 유기합성 최종 보고서")
+        self.drawString(start_x, 9 * mm, footer_title)
         self.drawRightString(w - 18 * mm, 9 * mm, f"{page_num} / {total_pages}")
         self.restoreState()
 
 
-def build_pdf(blocks, source_dir: Path, dest_pdf: Path):
+def build_pdf(blocks, source_dir: Path, dest_pdf: Path, footer_title: str | None = None, first_h1: str | None = None):
     reg_font, bold_font, has_bold = register_korean_fonts()
     avail_w = A4[0] - 36 * mm
-
+    build_first_h1 = footer_title
+    doc_first_h1 = footer_title or first_h1
     styles = {
         "h1": ParagraphStyle(
             "H1", fontName=bold_font, fontSize=17, leading=23,
@@ -381,6 +406,9 @@ def build_pdf(blocks, source_dir: Path, dest_pdf: Path):
             max_w, max_h = 166 * mm, 54 * mm
         elif "_cpk" in name_l or "_stick" in name_l:
             max_w, max_h = 148 * mm, 88 * mm
+        elif "gefitinib_components_2d" in name_l:
+            # 2열 3행 구성 성분 이미지: 페이지 폭에 맞게 크게
+            max_w, max_h = 170 * mm, 120 * mm
         else:
             max_w, max_h = 74 * mm, 48 * mm
         scale = min(max_w / iw, max_h / ih)
@@ -416,6 +444,9 @@ def build_pdf(blocks, source_dir: Path, dest_pdf: Path):
                     story.append(card)
                     story.append(Spacer(1, 6))
                     idx += 2
+                    # 첫 h1 제목을 바닥글에 설정 (build_first_h1 사용)
+                    if build_first_h1:
+                        doc_first_h1 = build_first_h1
                     continue
             idx += 1
             continue
@@ -536,9 +567,11 @@ def build_pdf(blocks, source_dir: Path, dest_pdf: Path):
         rightMargin=18 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title="아세트아미노펜 최종 보고서",
+        title=build_first_h1 or "보고서",
     )
-    doc.build(story, canvasmaker=NumberedCanvas)
+    # build_first_h1이 없는 경우 캔버스의 _footer_title 속성에 바닥글 제목 설정
+    # PDF 캔버스는 NumberedCanvas.draw_footer에서 self._footer_title을 읽어 출력
+    doc.build(story, canvasmaker=lambda *a, **k: NumberedCanvas(*a, footer_title=doc_first_h1, **k))
 
 
 def _set_run_font(run, font_name="Pretendard", size_pt=9.4, rgb=(30, 41, 59), bold=False):
@@ -556,16 +589,19 @@ def _set_run_font(run, font_name="Pretendard", size_pt=9.4, rgb=(30, 41, 59), bo
 
 
 def _add_inline_runs(para, text: str, font_name="Pretendard", font_size=9.4, base_rgb=(30, 41, 59), force_bold=False):
+    text = strip_md_inline(text)
     pos = 0
     for m in INLINE_RE.finditer(text):
         if m.start() > pos:
             r = para.add_run(text[pos : m.start()])
             _set_run_font(r, font_name, font_size, base_rgb, bold=force_bold)
         if m.group(2) is not None:
-            r = para.add_run(m.group(2))
+            inner = m.group(2)
+            r = para.add_run(inner)
             _set_run_font(r, font_name, font_size, base_rgb, bold=True)
         else:
-            r = para.add_run(m.group(3))
+            inner = m.group(3)
+            r = para.add_run(inner)
             _set_run_font(r, font_name, font_size - 0.2, (30, 64, 175), bold=force_bold)
         pos = m.end()
     if pos < len(text):
@@ -654,7 +690,7 @@ def _add_field(para, field_name: str):
     r._r.extend([fld1, instr, fld2, fld3])
 
 
-def build_docx(blocks, source_dir: Path, dest_docx: Path):
+def build_docx(blocks, source_dir: Path, dest_docx: Path, footer_title: str | None = None, first_h1: str | None = None):
     from docx import Document
     from docx.enum.table import WD_TABLE_ALIGNMENT
     from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -668,6 +704,7 @@ def build_docx(blocks, source_dir: Path, dest_docx: Path):
     doc.styles['Normal'].font.size = _Pt(9.2)
     avail_w_pt = A4[0] - 36 * mm
     avail_w_in = avail_w_pt / 72.0
+    doc_first_h1 = footer_title or first_h1
 
     for sec in doc.sections:
         sec.page_width = Mm(210)
@@ -699,7 +736,7 @@ def build_docx(blocks, source_dir: Path, dest_docx: Path):
         _set_cell_margins(c_right, top=40, bottom=0, left=0, right=0)
         pl = c_left.paragraphs[0]
         pl.paragraph_format.space_after = _Pt(0)
-        rl = pl.add_run("아세트아미노펜 AI 유기합성 최종 보고서")
+        rl = pl.add_run(doc_first_h1 or "보고서")
         _set_run_font(rl, "Pretendard", 8.0, (100, 116, 139))
         pr = c_right.paragraphs[0]
         pr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -719,6 +756,9 @@ def build_docx(blocks, source_dir: Path, dest_docx: Path):
             max_w_in, max_h_in = 166 * mm / 72.0, 54 * mm / 72.0
         elif "_cpk" in name_l or "_stick" in name_l:
             max_w_in, max_h_in = 142 * mm / 72.0, 80 * mm / 72.0
+        elif "gefitinib_components_2d" in name_l:
+            # 2열 3행 구성 성분 이미지: 페이지 폭에 맞게 크게
+            max_w_in, max_h_in = 172 * mm / 72.0, 116 * mm / 72.0
         else:
             max_w_in, max_h_in = 70 * mm / 72.0, 44 * mm / 72.0
         scale = min(max_w_in / iw, max_h_in / ih)
@@ -839,7 +879,7 @@ def build_docx(blocks, source_dir: Path, dest_docx: Path):
                 for i_l, line in enumerate(payload):
                     if i_l > 0:
                         bp.add_run().add_break()
-                    _add_inline_runs(bp, line.strip(), font_size=9.3)
+                    _add_inline_runs(bp, strip_md_inline(line.strip()), font_size=9.3, force_bold=False)
                 sp = doc.add_paragraph()
                 sp.paragraph_format.space_before = _Pt(0)
                 sp.paragraph_format.space_after = _Pt(2)
@@ -969,15 +1009,15 @@ def main():
     dest_docx = Path(sys.argv[3]).resolve() if len(sys.argv) >= 4 else None
 
     md_text = source_md.read_text(encoding="utf-8")
-    blocks = parse_markdown(md_text)
+    blocks, first_h1, _theme_tokens = parse_markdown(md_text)
 
     dest_pdf.parent.mkdir(parents=True, exist_ok=True)
-    build_pdf(blocks, source_md.parent, dest_pdf)
+    build_pdf(blocks, source_md.parent, dest_pdf, footer_title=first_h1, first_h1=first_h1)
     print(f"PDF generated: {dest_pdf}")
 
     if dest_docx:
         dest_docx.parent.mkdir(parents=True, exist_ok=True)
-        build_docx(blocks, source_md.parent, dest_docx)
+        build_docx(blocks, source_md.parent, dest_docx, footer_title=first_h1, first_h1=first_h1)
         print(f"DOCX generated: {dest_docx}")
 
 

@@ -1,30 +1,73 @@
-# 유기합성 AI 기말 프로젝트 — 아세트아미노펜(Acetaminophen)
+# 게피티닙 AI 유기합성 기말 프로젝트
 
-아세트아미노펜(`CC(=O)Nc1ccc(O)cc1`, CAS `103-90-2`)을 대상으로 합성 경로·조건·산출율 모델 6종과 물성·양자·3D 구조 분석을 수행하고, 이를 재현 가능한 스킬(`SKILL.md`)과 최종 보고서로 정리한 저장소입니다.
+대상 분자: 게피티닙(Gefitinib, CAS 184475-35-2), SMILES `COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1`
 
-## 저장소 구조
+이 저장소는 Skill의 규칙에 따라 합성 경로·반응 조건·수율 예측 모델을 실행하고, 그 결과만 근거로 합성 보고서를 재현할 수 있도록 정리한 제출물 예시다. 교수는 제출된 Skill로 보고서를 재현해 본다. 최종 제출 대상은 루트 `report/`와 `runs/gefitinib/`이며, `runs/acetaminophen/`은 초기 파이프라인 검증용 파일럿 기록이다.
 
-- `report/acetaminophen_report.pdf`: 최종 보고서 (PDF, 10쪽)
-- `report/acetaminophen_report.docx`: 최종 보고서 (DOCX)
-- `report/report.md`: 보고서 원본 마크다운
-- `skill/SKILL.md`: 6개 모델 실행·근거 연결·보고서 생성용 재사용 스킬 문서
-- `skill/scripts/export_report_local.py`: Markdown → DOCX/PDF 변환 스크립트
-- `runs/acetaminophen/`: 모델별 원본 실행 결과(`results/`, `aizynthfinder/`, `synthex/`) 및 가산점 분석 자료(`bonus/`)
+## 구성
 
-*(참고: 외부 오픈소스 모델 저장소 6종과 대용량 가중치·데이터 파일, 개인 환경 설정은 `.gitignore`로 제외했으며, 각 모델 저장소 주소와 실행 절차는 `skill/SKILL.md`에 기록했습니다.)*
+| 위치 | 내용 |
+|------|------|
+| `skill/ai-synthesis-evidence-report/SKILL.md` | 대상 물질 정보를 받아 6개 모델(경로·조건·수율)을 실행하고 보고서를 쓰게 하는 지침. 사용하는 모델 6종의 저장소, 입력·실행·출력·해석 주의, 수율 적용 판정, 보고서 구성, 문체 규칙을 담았다. 스킬 이름은 `ai-synthesis-evidence-report`이며, `skill/SKILL.md`는 중복 혼선 방지를 위한 이전 위치 사본이다. |
+| `skill/scripts/` | 후처리·렌더링 스크립트: `export_report_local.py`(SOURCE.md → PDF/DOCX, 한글 폰트 임시 경로 탐지 포함), `export_report.sh`(pandoc + LibreOffice 기반 렌더링) |
+| `skill/synthex/` | SynthEx submission 브랜치 코드(미실행 상태). 실행 환경이 필요할 때만 `.env` 등을 별도로 구성한다. |
+| `runs/gefitinib/` | 입력·모델 원본 출력·정리 결과·보고서가 모이는 대상별 폴더 |
+| `runs/gefitinib/results/` | `route_reactions.json`, `askcos_raw.json`, `parrot_raw.csv`, `yieldbert_route_results.json`, `drfp_route_results.json`, `environment_status.json`, 실행 로그와 검증 결과 |
+| `runs/gefitinib/bonus/` | 보너스 분석 원본: EPI Suite raw JSON/요약, MOPAC 입력·출력, RDKit 2D·3D 구조 이미지·SDF, 반응식 이미지, CPK·스틱 캡처 이미지 |
+| `runs/gefitinib/harness_codex/` | 비교용 Codex 보고서 원고·결과물 (REPORT_codex.md, gefitinib_report_codex.pdf, gefitinib_report_codex.docx) |
+| `runs/gefitinib/scripts/` | 대상별 실행 스크립트 (fetch_episuite.py, make_rdkit_and_mopac_inputs.py, run_drfp.py, run_yieldbert.py, validate_drfp.py, validate_yieldbert.py) |
+| `report/` | 최종 제출 보고서: `report.md`, `report.pdf`, `report.docx`, `figures/`(PNG 6종). 루트의 최종 게피티닙 보고서 전용 폴더 |
+| `runs/acetaminophen/` | 초기 파이프라인 검증용 파일럿 기록: 조건 모델(ASKCOS v2 FP, Parrot) 실행 원본과 환경 점검 기록, 보너스 분석(MOPAC, EPI Suite, RDKit 2D/3D), 파일럿 보고서. 본 제출물 정리 과정에서 개인 절대경로는 상대 경로로 정리했으며, 최종 제출 대상은 루트 `report/`와 `runs/gefitinib/`이다. |
 
-## 주요 실행 요약
+## 이 제출물의 출처와 범위
 
-| 구분 | 모델 / 도구 | 상태 | 핵심 결과 및 근거 위치 |
-|---|---|---|---|
-| 합성 경로 | AiZynthFinder 4.4.1 | 완료 | `is_solved=true` (46개 중 23개 해결), 최상위 1단계 경로(아세트산 무수물 + p-아미노페놀) 선택 (`runs/acetaminophen/aizynthfinder/`) |
-| 합성 경로 | SynthEx (submission, Solar Pro 4) | 경로 구축 실패 | 전략 2건 생성 후 `routes` 단계 `ValueError`(`break_bond` 오류)로 중단 (`runs/acetaminophen/synthex/run2/`) |
-| 합성 조건 | ASKCOS v2 FP | 완료 | Docker(Apple Silicon 임시 ARM64 빌드)로 상위 3개 후보 예측, 1순위 316.80 K(43.65 °C), 2순위 물 가수분해 충돌 확인 (`runs/acetaminophen/results/askcos_raw.json`) |
-| 합성 조건 | Parrot | 완료 | CPU 추론으로 15개 후보 생성(온도 미예측), 물·에탄올 경쟁 반응 주의 (`runs/acetaminophen/results/parrot_raw.csv`) |
-| 산출율 | Yield-BERT / DRFP | 적용 불가 판정 | 번들 체크포인트 학습 반응군(Buchwald–Hartwig C–N 커플링) 밖으로 판정하여 `null` 기록 (`runs/acetaminophen/results/`) |
-| 가산점 분석 | EPI Suite / MOPAC / 2D·3D CPK | 완료 | EPI Suite API 물성 및 43.65 °C 상태 비교, MOPAC 전하 확인 및 O–H pKa 계산(9.786 / 9.495), RDKit 2D 구조·반응식 4장, Discovery Studio Visualizer 3D CPK·막대 모형 캡처 (`runs/acetaminophen/bonus/`) |
+- **보고서 작성자** 보고서는 Skill의 규칙에 맞춰 작성한 Markdown이며, 같은 입력으로 다시 생성해도 채택 경로·조건 후보·수율 판정·결론이 같아야 한다. 문체가 어색하거나 결과가 달라지면 `report.md`를 직접 고치지 않고 `skill/SKILL.md`의 규칙을 고쳐서 다시 생성한다.
+- **모델 출력** AiZynthFinder, ASKCOS, Parrot, Yield-BERT, DRFP의 실제 실행 결과에서 가져온 값만 쓴다. SynthEx는 전략 생성 이후 Route Builder 단계에서 실패했으므로 완성된 경로를 만들지 않았고, 실패 사유와 exit_code를 그대로 기록한다.
+- **실행 코드** 모델 실행 코드는 이 저장소의 실행 기록을 재현하는 용도로만 참고한다. 학생은 수업에서 코딩 에이전트로 만든 실행 코드를 `skill/scripts/` 또는 대상별 실행 기록 폴더에 둔다.
+- **수율** 두 수율 모델 모두 Buchwald–Hartwig Pd-촉매 C–N 커플링 도메인으로 학습했고, 본 경로의 단계(SNAr C–N, Williamson O-알킬화)는 적용 범위 밖이어서 수율을 채택하지 않았다.
+- **보너스** EPI Suite 물성, MOPAC PM6 pKa, RDKit 2D·3D 구조는 포함한다. Discovery Studio Visualizer의 수동 CPK 캡처는 미수행이다.
+- **하지 않은 것** 3D CPK 수동 캡처, 추가 점수 항목 중 아직 실행하지 않은 분석.
 
-## 재현 및 보고서 확인
+## 사용한 모델(6개 공식 저장소)
 
-- 전체 모델 실행 절차와 해석 규칙은 [`skill/SKILL.md`](skill/SKILL.md)에서 확인할 수 있습니다.
-- 최종 보고서는 [`report/acetaminophen_report.pdf`](report/acetaminophen_report.pdf) 또는 [`report/report.md`](report/report.md)에서 바로 열람할 수 있습니다.
+| 역할 | 모델 | 공식 저장소 |
+|---|---|---|
+| 합성 경로(템플릿 기반) | AiZynthFinder | https://github.com/MolecularAI/aizynthfinder |
+| 합성 경로(LLM 에이전트) | SynthEx (submission) | https://github.com/schwallergroup/synthex/tree/submission |
+| 합성 조건(온도 포함) | ASKCOS v2 context_recommender | https://gitlab.com/mlpds_mit/askcosv2/context_recommender |
+| 합성 조건(시퀀스 기반) | Parrot | https://github.com/wangxr0526/Parrot |
+| 산출율(트랜스포머 회귀) | Yield-BERT (rxn_yields) | https://github.com/rxn4chemistry/rxn_yields |
+| 산출율(반응 지문+회귀) | DRFP + XGBoost | https://github.com/reymond-group/drfp |
+
+보고서 7절의 표에는 여섯 모델을 모두 쓰고, 실행하지 않은 모델은 "실행하지 않음"과 이유를 적는다.
+
+## 재현 실행 방법
+
+1. `skill/SKILL.md`의 대상 물질 정보(이름, SMILES, 선택 이유 메모)를 확인한다.
+2. 대상 폴더를 준비한다.
+   ```
+    runs/gefitinib/
+      target.smi
+      aizynthfinder/routes.json, stats.json, config-course.yml, run.log
+      synthex/run1/ (SynthEx 실행 기록)
+      results/ (경로·조건·수율 원본 및 검증 결과, opencode_run.log 포함)
+      bonus/ (EPI Suite, MOPAC, RDKit 2D/3D)
+      harness_codex/ (비교용 Codex 보고서: REPORT_codex.md, gefitinib_report_codex.pdf, gefitinib_report_codex.docx)
+      scripts/ (대상별 실행 스크립트 6종)
+   ```
+3. 후처리·점검 스크립트를 실행한다(필요한 것만 선택).
+   ```
+    python3 skill/scripts/export_report_local.py report/report.md report/report.pdf report/report.docx
+   ```
+    4. `export_report_local.py`는 SOURCE.md 기준 디렉터리에서 이미지를 상대 경로로 찾는다. 이미지 경로는 루트 `report/report.md` 기준일 때 `figures/<파일>.png`처럼 루트의 figures/를 기준으로 지정한다.
+5. 렌더링 후에는 PDF 20쪽 이하, 한글 깨짐 없음, 이미지 누락 없음, 표 구분선 누수 없음을 확인한다.
+
+## 게피티닙 결과물과 보고서 배치 계획
+
+예시 폴더 구조를 참고해 아래처럼 배치한다.
+
+- `runs/gefitinib/results/`에는 모델 원본 출력과 검증 결과만 두고, 정리된 표·요약은 보고서에서 직접 참조한다.
+- `runs/gefitinib/bonus/`에는 EPI Suite raw/요약, MOPAC 입력·출력, RDKit 2D/3D 이미지를 둔다.
+- `runs/gefitinib/report/REPORT_opencode.md`가 최종 보고서 원고다.
+- 최종 제출 시 루트의 `report/` 폴더에 `report.md`, `report.pdf`, `report.docx`와 `figures/`(PNG 3종)를 둔다. 이 루트의 `report/`가 게피티닙 최종 제출 문서 전용 폴더다.
+- `skill/SKILL.md`는 이 제출물을 재현하는 기준 규칙이므로, 보고서 본문을 고칠 때는 먼저 `skill/SKILL.md`의 규칙(문체·근거, 보고서 구성, 수율 판정 규칙)을 점검한다.

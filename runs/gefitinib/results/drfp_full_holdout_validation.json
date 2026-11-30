@@ -1,0 +1,57 @@
+{
+  "model": "DRFP + XGBoost (Buchwald-Hartwig pretrained)",
+  "model_path": "skill/drfp/models/buchwald-hartwig-xgb-model.json",
+  "drfp_params": {
+    "n_folded_length": 2048,
+    "radius": 3,
+    "rings": true
+  },
+  "output_scale_factor": 1.0,
+  "holdout_split": "df.iloc[2768:]",
+  "holdout_n": 1187,
+  "holdout_mae": 2.01,
+  "holdout_mean_pred": 34.49,
+  "holdout_mean_actual": 33.96,
+  "holdout_actual_min": 0.0,
+  "holdout_actual_max": 99.62,
+  "validation_6rows_mae": 1.65,
+  "validation_6rows_match_1_65": true,
+  "validation_6rows_records": [
+    {
+      "excel_row": 3486,
+      "actual_percent": 0.0,
+      "drfp_pred_percent": 2.63,
+      "abs_error": 2.63
+    },
+    {
+      "excel_row": 3351,
+      "actual_percent": 4.89,
+      "drfp_pred_percent": 7.78,
+      "abs_error": 2.89
+    },
+    {
+      "excel_row": 3251,
+      "actual_percent": 20.0,
+      "drfp_pred_percent": 22.04,
+      "abs_error": 2.04
+    },
+    {
+      "excel_row": 3779,
+      "actual_percent": 39.03,
+      "drfp_pred_percent": 41.19,
+      "abs_error": 2.16
+    },
+    {
+      "excel_row": 3431,
+      "actual_percent": 61.73,
+      "drfp_pred_percent": 61.69,
+      "abs_error": 0.04
+    },
+    {
+      "excel_row": 3902,
+      "actual_percent": 99.62,
+      "drfp_pred_percent": 99.47,
+      "abs_error": 0.15
+    }
+  ]
+}

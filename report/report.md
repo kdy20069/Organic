@@ -1,303 +1,408 @@
-# 아세트아미노펜 최종 보고서
+# 게피티닙 AI 유기합성 최종 보고서
 
-**대상 분자:** 아세트아미노펜(Acetaminophen)  
-**SMILES:** `CC(=O)Nc1ccc(O)cc1`  
-**선정 CAS:** 103-90-2  
-**실행 기록 위치:** `runs/acetaminophen/`  
-
----
+대상 분자: 게피티닙 (Gefitinib)
+CAS: 184475-35-2
+MW: 446.91
+InChIKey: XGALLCVXEZPNRQ-UHFFFAOYSA-N
+Canonical SMILES: COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1
 
 ## 요약
 
-AiZynthFinder 4.4.1은 아세트산 무수물과 p-아미노페놀의 1단계 경로를 최상위 해결책으로 도출했고, SynthEx(Solar Pro 4)는 전략 2건을 생성한 뒤 경로 구축(`routes`) 단계에서 `ValueError`로 실패해 경로를 제공하지 못했다. ASKCOS v2 FP의 1순위는 무용매 43.65 °C(316.80 K)이며 2순위는 물이 포함돼 아세트산 무수물 가수분해 충돌이 확인됐고, Parrot은 온도를 예측하지 않고 용매 중심 15개 후보를 제시했다. Yield-BERT와 DRFP는 Buchwald–Hartwig 학습 범위 밖으로 적용 불가(`null`) 판정했으며, 가산점 분석으로 EPI Suite 물성·상태 비교, MOPAC O–H pKa, RDKit 2D 이미지, Discovery Studio 3D CPK 관찰을 함께 수행했다.
+- AiZynthFinder는 USPTO 템플릿 정책으로 게피티닙 2단계·3출발물질 경로를 top score 0.9940으로 해결했으며, 해결된 7개 경로는 모두 동일한 2단계·3전구체 구조로 전구체 조성이 실질적으로 동일하다.
+- SynthEx(LLM 에이전트, submission 브랜치)는 전략 생성까지 성공했으나 Route Builder에서 ValueError(exit_code=2)로 실패했고, 전략이 제안한 스캐폴드는 실제 퀴나졸린 표적과 다른 피리도피리미딘계여서 화학 환각으로 기록한다.
+- ASKCOS v2 FP와 Parrot의 1단계·2단계 조건 예측에서 1순위 용매/염기 조합을 단계별 일치 여부로 검토했으며, 조건 모델이 제안한 조건과 상충하는 시약을 임의로 추가하지 않았다. 1단계는 4-클로로퀴나졸린과 아닐린의 SNAr 반응이 별도 염기 없이 아이소프로판올에서 진행되며, 반응 중 생성되는 HCl이 생성물과 염을 형성할 수 있어 ASKCOS 2순위의 HCl 제시도 이러한 반응 관행과 부합한다.
+- 수율 모델(Yield-BERT, DRFP+XGBoost)은 본 표적 반응이 Buchwald-Hartwig Pd-촉매 C–N 결합 HTE 도메인 밖이므로 참고용·적용 범위 밖(수율 미채택)으로 판정했다. 실제로 1단계 참조 추론값이 Yield-BERT 13.24%와 DRFP+XGBoost 60.75%로 약 47.5%p나 크게 갈리며, 이는 학습 도메인 밖 반응에서 수율 예측값을 신뢰할 수 없음을 보여 주는 직접적 증거다.
+- 보너스 분석으로 EPI Suite 물성(5개 화합물 상태 판정), MOPAC PM6 pKa=8.225(계산 대상은 hydroxyl 수소 1개, Atom 33, 6번 위치 페놀성 O–H), 실제 존재하는 CPK/스틱 캡처 이미지를 포함했다.
 
-## 1. 물질 선정 이유
+## 1장. 대상 물질 선정 배경 및 구조 특성
 
-아세트아미노펜은 대표적인 해열·진통제 성분이며, p-아미노페놀과 아세트산 무수물의 단순 1단계 아실화(아세틸화)로 합성할 수 있어 유기합성 수업 프로젝트의 예시로 적합하다. 역합성 오픈소스 도구(AiZynthFinder)와 LLM 기반 경로 도구(SynthEx), 조건 추천 모델(ASKCOS v2 FP, Parrot), 수율 모델(Yield-BERT, DRFP), 그리고 물성·양자화학 가산점 분석(EPI Suite, MOPAC, 2D 구조 이미지)을 한 분자에서 함께 적용하고 기록해 보는 것이 본 프로젝트의 목적이다. SMILES는 제공받은 자료를 RDKit 기준으로 확인한 `CC(=O)Nc1ccc(O)cc1`을 사용했고, 원본 한 줄 파일 `target.smi`에 저장했다.
+게피티닙(Gefitinib, CAS 184475-35-2)은 경구 투여 가능한 퀴나졸린계 표피성장인자수용체(EGFR) 티로신 키나제 억제제로, 비소세포폐암(NSCLC) 치료에 사용되는 대표적 표적 항암제다. 4-아닐리노퀴나졸린 핵은 EGFR 키나제 도메인의 ATP 결합 부위와 수소결합·소수성 상호작용을 형성하며, 3-모폴리노프로폭시 측쇄는 용해도·약동학적 특성 확보에 기여한다.
 
----
+본 프로젝트에서는 게피티닙을 대상 분자로 선정해 역합성 경로·반응 조건·수율 예측·물리화학적 보조의 전 파이프라인을 동일한 SKILL.md 규칙 아래에서 실행하고 결과를 증거 중심으로 정리했다. 선정 근거는 다음과 같다.
 
-## 2. 역합성: AiZynthFinder
+- 실제 약물·표적의 의의: EGFR 억제를 통한 비소세포폐암 치료제로, 임상 사용 이력이 있어 문헌 합성 경로와의 비교 검증이 가능하다.
+- 문헌 경로와의 비교 가능성: 퀴나졸린계 kinase 억제제의 일반적 합성 전략은 4-클로로퀴나졸린 골격 구축 후 아닐린 유도체의 SNAr 아릴아민화, 이후 측쇄 변형을 거치는 방식이 알려져 있어 AI의 역합성 제안과 대조할 수 있다.
+- 반응 유형 다양성: 본 표적 합성은 1단계 SNAr(C–N) 및 2단계 Williamson O-알킬화(에터 형성)라는 서로 다른 반응 유형을 포함하므로, 조건·수율 모델의 도메인 판정 및 예측 성능을 유형별로 비교하기에 적합하다.
 
-**실행 버전 및 명령:** AiZynthFinder 4.4.1  
-`aizynthcli --config config-course.yml --smiles target.smi --policy uspto --filter uspto --stocks zinc --output routes.json`
+게피티닙은 4-아닐리노퀴나졸린 핵에 3-모폴리노프로폭시 측쇄가 결합된 구조로, 7-메톡시, 6-하이드록시(또는 그 전구체), 4-아닐린, 그리고 측쇄 에터화 단계가 핵심이다. 아래에는 RDKit으로 생성한 2D 구조 이미지를 제시했다.
 
-**결과 요약:** `is_solved=true`, 46개 탐색 경로 중 23개 해결, 1단계 경로가 최상위였다. 출발 물질은 아세트산 무수물(`CC(=O)OC(C)=O`)과 p-아미노페놀(`Nc1ccc(O)cc1`)이며, 두 물질 모두 ZINC 스톡 정보로 표시됐다(`precursors_availability: zinc;zinc`).  
+![게피티닙 2D 구조](figures/gefitinib_target_2d.png)
 
-**해석상 주의:** 이 결과는 역합성 해(solution)이며, 스톡 표시는 실제 실험 가능이나 반응 성공을 뜻하지 않는다. 선택 경로는 `aizynthfinder/routes.json`, `stats.json`, `manifest.json`, `run.log`(종료코드 0)에 근거한다.
+이미지는 실제 RDKit 2D 좌표에서 생성했으며, 분자 내 치환기 위치와 고리 배치가 SMILES와 일치한다.
 
-**선택 경로의 정방향 반응:** AiZynthFinder 상위 노드의 역합성 절단식을 정방향으로 뒤집어 아래 1단계 정반응을 구성했다. 원본 노드는 타깃 생성물만 제시하므로 모델 입력은 주생성물 기준 반응 SMILES를 그대로 유지했다.
+## 2장. 역합성 경로 탐색 (AiZynthFinder & SynthEx)
 
-- 정방향 반응 SMILES(모델 입력): `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1`
-- 화학량론 포함(부산물 아세트산 기록): `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1.CC(=O)O`
-- 반응 분류: 아민 아실화(아세트산 무수물에 의한 아세틸화)
+### 2.1 AiZynthFinder (템플릿 기반)
 
-상세 변환 근거와 방향 역전 표시는 `results/route_reactions.json`에 있다.
+AiZynthFinder는 USPTO 템플릿 정책을 사용해 2단계 경로를 탐색했다. 주요 실행 결과는 다음과 같다.
 
-### 2D 구조 이미지
+- 탐색 종료 시간: 10.9 s
+- 첫 번째 해(solution) 도달 반복: 40회
+- 총 노드 수: 636
+- 경로 수: 181
+- 해결된 경로 수: 7
+- Top state score: 0.9940
+- 단계 수: 2
+- 출발물질 수: 3 (전량 ZINC stock 존재)
 
-- **아세트아미노펜 2D 구조**
+7개 해결 경로 모두 동일한 2단계·3전구체 구조로, 전구체 조성은 1번 경로와 실질적으로 같다. 1번 경로는 top state score 0.9940으로 가장 높고 전구체 3종이 모두 ZINC stock에 존재해 선정했으며, 나머지 경로도 점수·반응 순서·전구체 구성에서 실질적인 차이는 없다(routes.json trees 기준).
 
-![아세트아미노펜 2D 구조](../runs/acetaminophen/bonus/acetaminophen_2d.png)
+선정된 1순위 경로의 정반응 SMILES는 다음과 같다.
 
-- **p-아미노페놀 2D 구조(반응물)**
+1단계 (C–N 커플링, Ar–Cl):
 
-![p-아미노페놀 2D 구조](../runs/acetaminophen/bonus/p_aminophenol_2d.png)
+Nc1ccc(F)c(Cl)c1 + COc1cc2ncnc(Cl)c2cc1O >> COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O
 
-- **아세트산 무수물 2D 구조(반응물)**
+2단계 (O-알킬화, 에터 형성):
 
-![아세트산 무수물 2D 구조](../runs/acetaminophen/bonus/acetic_anhydride_2d.png)
+ClCCCN1CCOCC1 + COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O >> COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1
 
-- **정방향 반응식 도식(부산물 아세트산 포함)**
+위 경로의 반응물 및 중간체 2D 구성 이미지를 아래에 제시한다. 이미지 구성은 실제 RDKit 2D 출력물 기준이다.
 
-![정방향 반응식 도식](../runs/acetaminophen/bonus/forward_reaction_scheme.png)
+![역합성 구성 성분 2D](figures/gefitinib_components_2d.png)
 
----
+또한 2단계 전체 정반응 반응식을 아래와 같이 제시했다.
 
-## 3. 역합성: SynthEx (submission branch)
+![정반응 반응식](figures/forward_reaction_scheme.png)
 
-**실행 환경:** `synthex/run2` 디렉터리, Solar Pro 4 프로필(OpenAI 호환 제공자), `strategy_count=2`, `route_step_limit=12`, `route_proposal_attempts=2`.
+### 2.2 SynthEx (LLM 에이전트, submission 브랜치)
 
-**결과:** 전략 생성 단계는 완료됐으나 경로 구축 단계는 실패했고, 전체 상태는 `failed`이다. 실패는 `routes` 단계에서 발생했으며, `manifest.json`의 `failure` 항목은 다음과 같이 기록한다.
+SynthEx는 전략 생성(strategies) 단계까지는 완료되었으나, 이후 Route Builder 단계에서 실패했다. 주요 기록은 다음과 같다.
 
-- `stage: routes`
-- `category: ValueError`
-- 첫 번째 실패 메시지: `every item in stage 'routes' failed; first failure was ValueError: Route Builder exhausted 2 proposals for step 2: ValueError: step S2: execute_ops failed: Op [0] break_bond: ValueError: no bond exists between atoms 1 and 7 op_dict: {'op': 'break_bond', 'map_a': 2, 'map_b': 8}`
+- 실행 상태: failed
+- 실패 단계: routes
+- 실패 범주: ValueError
+- 실패 메시지: Route Builder exhausted 2 proposals for step 1; step S1 execute_ops 실패; change_bond_order 연산에서 원자 8과 4 사이에 결합이 존재하지 않는다는 오류
+- exit_code: 2
 
-**로그:** `synthex/execution2.log`에 `Can't kekulize mol. Unkekulized atoms: 4 5 6 9 10` 및 위 ValueError와 `EXIT_CODE=2`가 저장돼 있다.
+strategies.json에 기록된 두 개의 전략은 다음과 같다.
 
-**LLM 전략 출력:** 생성된 전략은 `run2/strategies.json`에 보존돼 있으며, 아래에 그대로 옮긴다.
+1. 2,4-다이클로로-5-메톡시피리미딘과 3-아미노-1-(2-(모폴린메틸)에톡시)피리딘의 축합을 통해 2,3-다이아미노피리도[2,3-d]피리미딘-4(3H)-온 핵 형성
+2. 2,4-다이클로로-5-메톡시피리미딘과 3-아미노-1-(2-(모폴린메틸)에톡시)피리딘을 염기 존재 하에서 반응시켜 융합 피리미딘 골격 구축
 
-1. Form the para-substituted scaffold via a Suzuki-Miyaura cross-coupling between a protected 4-aminophenol boronic ester and an acetyl-protected acetamide electrophile.
-2. Construct the scaffold using a Buchwald-Hartwig amination between a protected 4-halophenol and an acetamide nucleophile.
+화학 검토 결과, 위 전략은 실제 표적 스캐폴드(퀴나졸린 핵에 4-아닐린, 7-메톡시, 6-하이드록시/에터 측쇄)와 다른 피리도피리미딘계 핵을 제안하고 있어, LLM의 화학 환각이 발생한 것으로 판단된다. 따라서 SynthEx로는 완성된 경로를 생성하지 못했으며, 이 사실을 그대로 기록한다. 오류 메시지와 exit_code도 원본 실행 기록을 그대로 인용했다.
 
-**해석:** 두 전략은 본 반응과 무관한 교차 커플링 계열이며, 이후 내부 검증(break_bond 원자 번호 불일치 등)에서 경로 구축이 중단됐다. 따라서 SynthEx로는 합성 경로를 도출하지 못했고, 아래 이후 분석은 AiZynthFinder로 선택한 1단계 정반응을 기준으로 진행한다. 실패 단계와 오류 메시지는 위 파일명과 로그 원문을 근거로 하며, 임의의 경로를 만들지 않는다.
+## 3장. 합성 조건 예측 비교 (ASKCOS v2 FP vs. Parrot)
 
----
+본 장에서는 1단계(C–N 커플링)과 2단계(O-알킬화) 각각에 대해 ASKCOS v2 FP와 Parrot 상위 후보를 한 표에서 나란히 비교하고, 화학 적합성을 검토한다.
 
-## 4. 조건 모델: ASKCOS v2 FP
+### 3.1 1단계 (C–N 커플링, Ar–Cl) 조건 비교
 
-**실행 방식:** ASKCOS context_recommender 저장소의 v2 FP 서비스를 로컬 Docker로 실행한 뒤 `POST /api/v2/condition/FP`로 추론했다. 완전 원본 응답은 `results/askcos_raw.json`에 저장했고, 환경·빌드·health 체크 정보는 `results/environment_status.json`에 있다.
+정반응 SMILES:
 
-**입력:**
+Nc1ccc(F)c(Cl)c1 + COc1cc2ncnc(Cl)c2cc1O >> COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O
 
-- 반응 SMILES: `CC(=O)OC(C)=O.Nc1ccc(O)cc1>>CC(=O)Nc1ccc(O)cc1`
-- reagents: `[]`
-- n_conditions: `3`
+| 단계 | 모델 | 용매 | 시약/촉매/염기 | 온도 | 모델 점수 | 일치 여부 |
+|------|------|------|----------------|------|-----------|-----------|
+| 1 | ASKCOS v2 FP top-1 | 아이소프로판올(i-PrOH) | 없음 | 50.6°C (323.75 K) | 0.3848 | 하단 참고 |
+| 1 | Parrot top-1 | 아이소프로판올(i-PrOH) | 없음 | 온도 미예측 | -0.4903 | 용매 일치 |
+| 1 | ASKCOS v2 FP top-2 | 아이소프로판올(i-PrOH) | 염화수소(HCl) | 46.9°C (320.07 K) | 0.1628 | 하단 참고 |
+| 1 | Parrot top-2 | 에탄올(EtOH) | 없음 | 온도 미예측 | -2.405 | 용매 불일치 |
+| 1 | ASKCOS v2 FP top-3 | 아이소프로판올(i-PrOH) | 없음, 다이에틸 에터(Et2O) 보조 | 48.6°C (321.77 K) | 0.0271 | 하단 참고 |
 
-**온도 변환:** `°C = K − 273.15`. 원본 Kelvin 값과 score는 `askcos_raw.json` 및 요약표에 함께 기재했다. score는 수율/확률이 아니다.
+ASKCOS v2 FP는 역추적 단계에서 온도와 시약을 함께 제시하고, Parrot은 USPTO enhance 체크포인트로 용매를 예측하되 온도 설정은 꺼져 있어 온도를 출력하지 않는다. 두 모델 모두 1순위 용매로 아이소프로판올을 제시했으므로 1단계 용매는 "일치"로 기술한다.
 
-**원본 서비스 응답에서 정리한 상위 3개:**
+4-클로로퀴나졸린과 아닐린의 SNAr 반응은 별도 염기 없이 아이소프로판올에서 진행되며, 반응 중 생성되는 HCl이 생성물과 염을 형성할 수 있다. ASKCOS 2순위의 염화수소(HCl) 제시는 이러한 반응 관행과 부합한다. 두 조건 모델이 제안한 조건과 상충하는 강염기를 임의로 추가하지 않으며, 본 보고서에서도 강염기를 추가하지 않는다. Parrot top-1과 ASKCOS top-1이 용매를 아이소프로판올로 공유하므로, 1단계 1순위 용매는 아이소프로판올로 정리한다.
 
-| 순위 | 성분(역할/양 그대로) | 온도(K) | 온도(°C) | score | 화학 검토 |
-|---:|---|---|---:|---:|---|
-| 1 | 아세트산 무수물(REACTANT, 1.3159), p-아미노페놀(REACTANT, 1.0000) | 316.8039 | 43.65 | 0.1131 | 추가 용매·촉매·시약이 없으므로 아민 아세틸화로 설명 가능한 조합이다. 무수물 과량·조건에 따라 페놀성 OH의 O-아세틸화가 경쟁할 수 있어 선택성은 실험 확인이 필요하다. |
-| 2 | 아세트산 무수물(REACTANT, 1.3062), p-아미노페놀(REACTANT, 1.0000), 물(역할 미지정, 119.5522) | 316.5035 | 43.35 | 0.0280 | **강한 충돌:** 물이 아세트산 무수물을 가수분해해 아세틸화제를 소모할 수 있다. 모델이 큰 양으로 제시한 조합이므로 그대로 재현할 조건으로 보기 어렵다. |
-| 3 | 아세트산 무수물(REACTANT, 1.1415), p-아미노페놀(REACTANT, 1.0000), 디클로로메탄(역할 미지정, 25.5039), 트리에틸아민(역할 미지정, 1.7188) | 281.8193 | 8.67 | 0.0244 | 뚜렷한 직접 반응 모순은 보이지 않는다. 디클로로메탄은 용매, 트리에틸아민은 산 포집 염기로 해석 가능한 조합이다. 온도는 디클로로메탄 끓는점보다 낮다. |
+### 3.2 2단계 (O-알킬화, 에터 형성) 조건 비교
 
-**출력 해석 주의:** 모델이 제공하지 않은 성분 역할은 임의 단정하지 않고 “역할 미지정”으로 표기했다. 성분 양은 원응답 값을 반올림해 보고했으며, score는 수율이나 성공 확률이 아니다.
+정반응 SMILES:
 
-**빌드·실행 특이사항:** 저장소 기본 Dockerfile은 Apple Silicon(`linux/aarch64`)에서 `tensorflow-cpu==2.7.4`의 ARM64 wheel 부재로 빌드 중단됐다. 이번 실행에서는 임시 Dockerfile로 `tensorflow-aarch64==2.7.4`와 conda-forge `h5py=3.11`을 써서 이미지를 빌드했고, 기본 저장소의 Dockerfile은 변경하지 않았다. `/health`는 `{"message":"Alive!"}`를 반환했으며, 예측 후 컨테이너를 종료했다. 빌드 중 SciPy 1.7.3과 NumPy 1.24.4 범위 경고가 있었지만 모델 로딩과 API 예측은 완료됐다. 상세는 `environment_status.json`에 있다.
+ClCCCN1CCOCC1 + COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O >> COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1
 
----
+| 단계 | 모델 | 용매 | 시약/촉매/염기 | 온도 | 모델 점수 | 일치 여부 |
+|------|------|------|----------------|------|-----------|-----------|
+| 2 | ASKCOS v2 FP top-1 | N,N-다이메틸폼아마이드(DMF) | 탄산칼륨(K2CO3), 테트라뷰틸암모늄 아이오다이드(TBAI) | 87.1°C (360.24 K) | 0.0844 | 용매·염기 일치 |
+| 2 | Parrot top-1 | N,N-다이메틸폼아마이드(DMF) | 탄산칼륨(K2CO3) | 온도 미예측 | -0.6723 | 용매·염기 일치 |
+| 2 | ASKCOS v2 FP top-2 | DMF | K2CO3, 물(H2O) | 85.3°C (358.50 K) | 0.0211 | 하단 참고 |
+| 2 | Parrot top-2 | DMF | 염화수소(HCl), K2CO3 | 온도 미예측 | -1.8656 | 용매 일치, 염기 혼재 |
+| 2 | ASKCOS v2 FP top-3 | DMF | K2CO3 | 84.8°C (357.98 K) | 0.0162 | 하단 참고 |
 
-## 5. 조건 모델: Parrot
+ASKCOS v2 FP top-1과 Parrot top-1은 모두 DMF를 용매로, K2CO3를 염기로 제시하여 2단계 1순위 용매·염기가 "일치"한다. ASKCOS top-1에는 위상 전이 촉매 TBAI도 포함된다.
 
-**실행 환경:** conda `parrot-cpu` 환경(osx-arm64), Python 3.9.23, PyTorch 1.13.1(CPU 추론), RDKit 2025.03.5, Transformers 4.18.0, tokenizers 0.12.1, SimpleTransformers 0.63.6, rxnfp 0.1.0.  
-체크포인트: `outputs/Parrot_train_in_USPTO_Condition_enhance`. 설정: `configs/config_inference_use_uspto.yaml`.
+ASKCOS top-2에는 추가로 물(H2O)이 있는데, 이 조합은 극성 비양성자성 용매(DMF)와 물이 혼재된 조건으로, O-알킬화에서 수분 존재 시 가수분해·부반응 가능성을 검토해야 한다. Parrot top-2에는 DMF 용매에 염화수소(HCl)와 K2CO3가 함께 등장하는데, 이는 산과 염기가 혼합된 조건으로 실제 반응 혼합물에서는 중화·염 형성 가능성이 있어 화학적 호환성 검토가 필요하다. 본 보고서는 두 조건 모델의 1순위 조합이 일치하는 점을 우선 고려하여 2단계 권장 조건의 기준점으로 DMF/K2CO3를 정리한다.
 
-**입력 파일:** `results/parrot_input.txt`(반응 SMILES 한 줄)  
-**명령:** `python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path results/parrot_input.txt --output_path results/parrot_raw.csv --num_workers 1 --inference_batch_size 8 --gpu -1`  
-**결과:** CPU 추론 성공, 종료코드 0. 전체 15개 후보 CSV는 `results/parrot_raw.csv`에 있다.
+### 3.3 화학 적합성 검토
 
-Parrot USPTO 설정은 `use_temperature: false`여서 온도를 예측하지 않는다. 아래는 원CSV에서 상위 3개를 요약한 표다.
+- 1단계: 친전자체는 4-클로로-7-메톡시퀴나졸린-6-올 유도체의 아릴 클로라이드 탄소, 친핵체는 3-클로로-4-플루오로아닐린의 아미노기로 볼 수 있으며, 친핵성 방향족 치환(SNAr) 성격이 강하다. 4-클로로퀴나졸린과 아닐린의 SNAr 반응은 별도 염기 없이 아이소프로판올에서 진행되며, 반응 중 생성되는 HCl이 생성물과 염을 형성할 수 있어 ASKCOS 2순위의 염화수소(HCl) 제시도 이러한 반응 관행과 부합한다. 조건 모델이 제시한 범위를 벗어나는 시약 추가는 하지 않는다.
+- 2단계: 친핵체는 페놀성 중간체의 산소(염기 K2CO3에 의해 탈양성자화된 알콕사이드), 친전자체는 ClCCCN1CCOCC1의 말단 1차 탄소로 볼 수 있으며, Williamson 에터화 유형에 가깝다. 극성 비양성자성 용매(DMF)와 염기(K2CO3) 조합은 일반적인 에터화 조건과 부합한다.
+- EPI Suite에서 도출된 녹는점 추정치와 ASKCOS 운전 온도를 대비하여, 운전 온도에서 반응물·중간체·생성물이 고체 상태로 존재할 가능성을 일관되게 검토한다. 구체적인 수치는 6장에서 다룬다.
 
-| 순위 | solvent1 | score | 화학 검토 |
-|---:|---|---:|---|
-| 1 | 물(`O`) | -0.8904 | 아세트산 무수물이 물과 가수분해될 수 있어 경쟁 소모 가능성 주의. 수용액 아세틸화 자체가 불가능하다는 뜻은 아니다. |
-| 2 | 에탄올(`CCO`) | -2.5844 | 에탄올이 아세트산 무수물에 의해 에틸 아세테이트로 전환될 수 있어 경쟁 소비 우려. |
-| 3 | DMF(`CN(C)C=O`) | -2.8837 | 뚜렷한 직접 상호 반응 모순은 보이지 않는다. 용매만 추천됐으며 촉매·시약 칸은 비어 있어 별도 조건 완성이 필요하다. |
+## 4장. 수율 모델 검증 및 도메인 판정 (Yield-BERT & DRFP + XGBoost)
 
-**출력 해석 주의:** Parrot의 점수는 beam-search 순위 점수로 확률이나 수율이 아니다. 원본 CSV에는 15개 후보가 모두 들어 있으며, 요약표는 상위 3개만 옮겼다. 환경 실행 중 `pip check`에는 rxnfp의 레거시 고정 메타데이터 불일치가 남지만, 실제 import와 예측은 수행돼 CSV가 생성됐다. 상세는 `results/parrot_execution.log` 및 `REPORT.md` 참고.
+두 수율 모델은 모두 Dreher–Doyle Buchwald-Hartwig HTE 데이터셋(FullCV_01)으로 학습된 로컬 체크포인트이며, 본 게피티닙 합성 경로가 해당 도메인 밖인지 여부를 화학 메커니즘 기준으로 판정한다. 검증에 사용한 대조군 6행은 모두 FullCV_01의 홀드아웃 테스트 구간(df.iloc[2768:])에서 균등 샘플링한 행이다.
 
----
+### 4.1 Yield-BERT (rxn_yields)
 
-## 6. 수율 모델 적용성 판정
+- 체크포인트: skill/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10
+- 학습 분할: FullCV_01, train_split_n = 2767 (학습: 행 0~2766, 총 2767행)
+- 홀드아웃 테스트 분할: 행 2768~3954 (총 1187행)
+- 대조군 6행 선정 방식: 테스트 분할(df.iloc[2768:])을 수율 기준 정렬 후 linspace 균등 6개 선택 → 6행 모두 홀드아웃 테스트 구간 소속
+- 학습 평균/표준편차: mean = 32.71, std = 27.16
+- 스케일 검출: zscore
+- z-score 역변환: pred = clip(raw * std + mean, 0, 100)
+- 대조군 MAE (z-score 기준): 4.86%p
+- 전체 홀드아웃 MAE (z-score 역변환): 4.21%p
 
-이번 반응은 아릴 할라이드와 아민의 Pd 촉매 Buchwald–Hartwig C–N 커플링이 아니라, 아세트산 무수물을 이용한 아민 아세틸화다. 13주차 절차에 따라 두 수율 모델 모두 학습 반응군 밖으로 판정했고, 수율 예측을 실행하지 않았다. 결과 JSON에는 `applicable_as_yield_prediction: false`와 `raw_model_output_percent: null`을 그대로 기록했다.
+대조군 결과(대표 6행, 홀드아웃 테스트 분할)는 다음과 같다.
 
-- **Yield-BERT:** Buchwald–Hartwig FullCV_01 체크포인트 파일은 있지만 적용 불가.
-- **DRFP:** `models/buchwald-hartwig-xgb-model.json` 및 관련 전처리 자료가 있지만, 해당 체크포인트는 Buchwald–Hartwig 전용이므로 적용 불가. DRFP 자체는 지문 생성기이며, 수율 예측은 별도 회귀분석 모델이 필요하다.
+| Excel 행 | 실제 수율(%) | z-score 역변환(%) | 오차(%p) |
+|----------|----------------|-------------------|-----------|
+| 3486     | 0.0            | 1.27              | 1.27      |
+| 3351     | 4.89           | 7.38              | 2.49      |
+| 3251     | 20.0           | 30.90             | 10.90     |
+| 3779     | 39.03          | 41.02             | 1.99      |
+| 3431     | 61.73          | 55.88             | 5.85      |
+| 3902     | 99.62          | 92.95             | 6.67      |
 
-가짜 수율을 만들어 표에 넣지 않았다. 판단 근거와 파일 위치는 `results/yieldbert_route_results.json`, `results/drfp_route_results.json`, `results/environment_status.json`에 있다.
+FullCV_01 홀드아웃 테스트 분할 전체 1,187행(df.iloc[2768:]) 검증 결과, Yield-BERT의 전체 홀드아웃 MAE는 4.21%p(z-score 역변환)이며, 대표 6행 표의 MAE 4.86%p와 대체로 부합한다.
 
----
+게피티닙 반응에 대한 참조 추론 결과는 다음과 같다.
 
-## 7. 종합 결론
+- 1단계 (Gefitinib SNAr C–N): raw = -0.7166 → 변환 참조값 13.24% (적용 불가, 참고용·적용 범위 밖(수율 미채택))
+- 2단계 (Gefitinib O-알킬화): raw = -0.5631 → 변환 참조값 17.41% (적용 불가, 참고용·적용 범위 밖(수율 미채택))
 
-AiZynthFinder는 아세트아미노펜을 1단계 역합성으로 해결했고, 그 상위 경로를 정방향 반응 SMILES로 바꾸어 조건 모델 입력으로 사용했다. ASKCOS v2 FP와 Parrot는 모두 조건 후보를 제시했지만, 둘은 같은 반응 SMILES를 입력했음에도 제안 성격이 달랐다. ASKCOS 1순위는 두 반응물만으로 구성돼 아민 아세틸화 맥락에서 가장 단순하며, 온도는 316.80 K(43.65 °C)다. 다만 모델 score는 수율이나 성공 확률이 아니고, 조건 성분 중 물은 아세트산 무수물과 가수분해 충돌을 일으킬 수 있어 그대로 재현 조건으로 보기 어렵다. Parrot 상위 후보는 용매 중심이며 온도 예측은 없다.
+이 반응은 Pd-촉매 Buchwald-Hartwig C–N 결합이 아닌 SNAr 및 에터화이므로, 본 프로젝트의 수율 채택 기준을 충족하지 않는다.
 
-수율 추정 측면에서는 본 반응이 Buchwald–Hartwig 커플링이 아니므로 Yield-BERT와 DRFP 모두 적용 불가로 판정했고, 임의의 수율 값을 부여하지 않았다. 실험 수율이나 반응 선택성(페놀성 O-아세틸화 경쟁에서 N-아세틸화 선택성 확보 여부 등)은 본 모델 결과만으로 확정할 수 없으며, 실제 실험 확인이 필요하다. SynthEx는 전략 제안은 출력했지만 경로 구축에서 오류(break_bond 원자 번호 불일치, kekulization 경고 등)로 중단돼 경로를 제공하지 못했다. 이 실패는 `synthex/run2/manifest.json`과 `synthex/execution2.log`에 기록된 내용을 근거로 한다.
+### 4.2 DRFP + XGBoost
 
----
+- 모델 파일: skill/drfp/models/buchwald-hartwig-xgb-model.json
+- DRFP 파라미터: n_folded_length = 2048, radius = 3, rings = true
+- 출력 스케일 인자: 1.0
+- 대조군 MAE: 1.65%p
+- 전체 홀드아웃 MAE: 2.01%p
+- 대조군 검증 구간: FullCV_01 홀드아웃 테스트 분할(df.iloc[2768:]) 6행 (위와 동일)
 
-## 8. AI 모델의 성능 및 한계
+대조군 결과(대표 6행, 홀드아웃 테스트 분할)는 다음과 같다.
 
-### 8.1 AiZynthFinder
+| Excel 행 | 실제(%) | 예측(%) | 절대오차(%p) |
+|----------|---------|---------|--------------|
+| 3486     | 0.0     | 2.63    | 2.63         |
+| 3351     | 4.89    | 7.78    | 2.89         |
+| 3251     | 20.0    | 22.04   | 2.04         |
+| 3779     | 39.03   | 41.19   | 2.16         |
+| 3431     | 61.73   | 61.69   | 0.04         |
+| 3902     | 99.62   | 99.47   | 0.15         |
 
-- 강점: 대상 분자를 한 단계 역합성으로 빠르게 해결했고, 출발 물질의 스톡 여부까지 제시했다. 다만 결과는 역합성 가능성이며 실험 가능성·실현성과는 구분해야 한다.
-- 한계: 스톡 정보는 purchasable 표시와 같은 실험실 가용성 증거가 아니다. 본 프로젝트에서는 1개 최상위 경로를 임의로 선정해 조건/수율 입력으로 썼으며, 다른 22개 해결 경로가 더 적합할 가능성은 검토하지 않았다.
+FullCV_01 홀드아웃 테스트 분할 전체 1,187행(df.iloc[2768:]) 검증 결과, DRFP + XGBoost의 전체 홀드아웃 MAE는 2.01%p이며, 대표 6행 표의 MAE 1.65%p와 대체로 부합한다.
 
-### 8.2 SynthEx
+게피티닙 반응에 대한 참조 추론 결과는 다음과 같다.
 
-- 강점: LLM 전략 제안을 출력했다.
-- 한계: 경로 구축 단계에서 다음 오류가 발생해 최종 경로가 생성되지 않았다.
-  - `Route Builder exhausted 2 proposals for step 2`
-  - `break_bond` op에서 `no bond exists between atoms 1 and 7`, `op_dict: {'op': 'break_bond', 'map_a': 2, 'map_b': 8}`
-  - kekulization 경고(`Can't kekulize mol. Unkekulized atoms: 4 5 6 9 10`)
-  - 첫 오프라인 시도에서 DNS 실패 기록(오프라인 환경의 네트워크 문제)
-- 위 내용은 `synthex/run2/manifest.json`(failure 항목)과 `synthex/execution2.log`(종료코드 2)에 근거한다. 생성된 전략은 2건이지만 모두 교차 커플링 계열이고 실제 경로로는 이어지지 않았다. LLM 제안과 내부 Critic/Editor 합의는 실험실 검증이 아니다.
+- 1단계 (Gefitinib SNAr C–N): raw = 60.75 → 참조 예측값 60.75% (적용 불가, 참고용·적용 범위 밖(수율 미채택))
+- 2단계 (Gefitinib O-알킬화): raw = 54.31 → 참조 예측값 54.31% (적용 불가, 참고용·적용 범위 밖(수율 미채택))
 
-### 8.3 ASKCOS v2 FP
+DRFP+XGBoost도 동일하게 Buchwald-Hartwig Pd-촉매 도메인 밖에서 추론된 값이므로, 본 보고서의 예상 실험실 수율로 채택하지 않는다.
 
-- 강점: 전방향 반응 SMILES 입력으로 조건 후보를 반환했으며, 성분·온도·score가 구조화된 원응답으로 남았다.
-- 한계:
-  - score는 수율이나 성공 확률이 아니다.
-  - 성분 역할이 항상 명시되지 않아(예: 물, 디클로로메탄, 트리에틸아민 등 “미지정”) 해석을 임의로 단정하지 않았다.
-  - 제안된 물이 아세트산 무수물과 가수분해 충돌을 일으킬 수 있어 그대로 재현 조건으로 보기 어렵다.
-  - 원본 Dockerfile은 Apple Silicon에서 tensorflow-cpu wheel 부재로 실패했고, 이번 실행은 임시 대체 빌드를 사용했다(지원되는 기본 빌드가 아니다).
-  - SciPy/NumPy 버전 경고가 있었지만 예측은 완료했다.
+**해석 한계:** DRFP+XGBoost 사전학습 모델(buchwald-hartwig-xgb-model.json)은 원본 학습 분할 정보가 별도로 문서화되어 있지 않다. 따라서 본 검증의 대조군 6행이 해당 모델의 원본 학습 데이터에 포함되었는지 여부를 완전히 배제할 수 없으므로, MAE 1.65%p 및 전체 홀드아웃 MAE 2.01%p를 과신하지 않고 참고용으로만 해석한다. Yield-BERT는 checkpoints 경로에 FullCV_01_split_2768이 명시되어 학습/테스트 분할이 확인되지만, DRFP+XGBoost 쪽은 동일 수준의 분할 문서화가 결여되어 있다.
 
-### 8.4 Parrot
+## 5장. 통합 합성 전략 및 최종 1순위 권장안
 
-- 강점: CPU에서 15개 조건 후보를 생성했다.
-- 한계:
-  - USPTO 설정에서 온도를 예측하지 않는다.
-  - 점수는 beam-search 순위 점수일 뿐 수율/확률이 아니다.
-  - 환경 점검(`pip check`)상 rxnfp의 레거시 고정 메타데이터(scipy, scikit-learn, matplotlib) 불일치 경고가 남아 있으며, 당시 버전들은 Apple Silicon 바이너리 버전과 완전히 정합하지 않는다. 다만 실제 import와 추론은 수행돼 결과 CSV가 생성됐다.
-  - 상위 후보 중 물과 에탄올은 아세트산 무수물과 경쟁 반응 가능성 때문에 해석에 주의가 필요하다.
+1~4장 결과를 기반으로 단계별 통합 판단을 정리한다.
 
-### 8.5 수율 모델 (Yield-BERT, DRFP)
+| 단계 | 반응 유형(정반응) | 1순위 권장 조건 | 권장 온도 | 수율 모델 판정 | 최종 권장안 및 실무 주의사항 |
+|------|-------------------|----------------|----------|----------------|-------------------------------|
+| 1 | SNAr C–N (Ar–Cl + 아닐린 유도체) | 아이소프로판올(i-PrOH) (ASKCOS 2순위: HCl 보조) | 약 50°C 부근 (ASKCOS top-1 기준 50.6°C) | 적용 불가(참고만) | 조건 모델 간 용매 일치(i-PrOH), HCl 보조 가능성은 반응 관행에 부합, 산·염기 선택에 따라 부반응 검토 필요 |
+| 2 | Williamson O-알킬화(에터 형성) | DMF, K2CO3 (TBAI 옵션, ASKCOS top-1) | 약 87°C 부근 (ASKCOS top-1 기준 87.1°C) | 적용 불가(참고만) | DMF/K2CO3 1순위 일치, 수분 혼재 조건(top-2) 및 산·염기 혼재 조건(Parrot top-2)은 호환성 검토 후 결정 |
 
-- 두 모델 모두 이 반응에서 실행하지 않았다.
-- 이유: 아세트아미노펜 형성 반응은 대상이 되는 결합 유형(aryl halide + amine의 Pd 촉매 Buchwald–Hartwig C–N 커플링)이 아니며, 번들 체크포인트의 학습 반응군 밖에 있다.
-- 이 판정은 13주차 절차에 따라 내렸으며, null/원본 출력 없음으로 기록했다. 임의의 수율 값을 만들지 않았다.
+실무적으로는 1단계와 2단계 모두 본 프로젝트에서 수율 수치를 채택할 수 없으므로, 실제 실험 설계 시에는 문헌·선행연구·보조 지표(MOPAC pKa 등)와 실험적 최적화가 필요하다.
 
-### 8.6 종합적 한계
+## 6장. 가산점 심화 분석
 
-- 모든 결과는 실험 수율이 아니라 모델 출력 또는 모델 적용성 판단이다.
-- 조건 모델 간 성분이 서로 다를 수 있으며, 일부 성분(물 등)은 반응물과 충돌할 수 있다.
-- 수율 예측 모델 적용성은 반응군 기준으로만 판단했고, 세밀한 기질·촉매·용매 효과까지 반영한 수율 추정은 본 데이터로 제공되지 않는다.
+### 6.1 EPI Suite 물성 및 반응 상태 분석
 
----
+EPI Suite 결과는 https://episuite.dev/api 에 CAS 또는 SMILES를 제출하여 얻었다. 데이터 유형(EXPERIMENTAL, EVIDENCE, ESTIMATED)을 명시적으로 구분했고, 가능한 경우 EVIDENCE를 우선했다. 아래 표에 각 화합물의 MP/BP 데이터와 운전 온도 대비 예상 상태를 정리한다.
 
-## 9. 가산점 분석
+| 화합물 | CAS/조회방식 | 융점(EVIDENCE) | 융점(ESTIMATED) | 끓는점(EVIDENCE) | 끓는점(ESTIMATED) | 운전 온도 | 예상 상태 |
+|--------|------------|---------------|----------------|------------------|-------------------|-----------|-----------|
+| 게피티닙 | CAS 184475-35-2, SMILES 제출 | 없음 | 238.70°C | 없음 | 555.87°C | (생성물) | MP추정 238.70°C, 실온 고체 |
+| 중간체 페놀 | CAS 184475-71-6, SMILES 제출 | 없음 | 194.20°C | 없음 | 460.60°C | 2단계 약 87°C | MP추정 194.20°C > 87°C → 고체 |
+| 3-클로로-4-플루오로아닐린 | CAS 367-21-5, CAS 제출 | 45.5°C | 35.37°C | 227.5°C | 231.13°C | 1단계 약 50°C | MP EVIDENCE 45.5°C < 50°C → 용융, 액체 상태 |
+| 4-클로로-7-메톡시퀴나졸린-6-올 (반응물 2) | SMILES 제출 (COc1cc2ncnc(Cl)c2cc1O), 반환 SMILES 일치 | 없음 | 137.86°C | 없음 | 357.43°C | 1단계 약 50°C | MP추정 137.86°C > 50°C → 고체 |
+| 4-(3-클로로프로필)모폴린 (반응물 3) | CAS 7357-67-7, SMILES 제출 | 없음 | 31.44°C | 없음 | 241.13°C | 2단계 약 87°C | MP추정 31.44°C < 87°C → 액체 |
 
-### 9.1 EPI Suite 물성 조회
+반응물 2(4-클로로-7-메톡시퀴나졸린-6-올)는 EPI Suite에 SMILES `COc1cc2ncnc(Cl)c2cc1O`로 제출했고, 반환된 SMILES와 분자식(C9H7Cl1N2O2)이 제출된 구조와 일치한다. CAS 574745-97-4는 참고 번호이며, 조회는 CAS가 아닌 SMILES 모드로 수행되었다(episuite_summary.json mode=submit_smiles, episuite_raw/properties_574745-97-4.json parameters.smiles 확인).
 
-- 조회일: 2026-11-24
-- 실제 조회 서버: `https://episuite.dev/api`
-- 요청 방식: CAS 검색 `/api/search?query={CAS}&limit=10` 및 물성 조회 `/api/submit?cas={CAS}&modules=physicalProperties`
-- 세 물질 모두 검색·물성 요청이 HTTP 200으로 성공했고, 원본 응답은 `bonus/episuite_raw/`에 그대로 저장했다. 원본 서버 런타임 상태는 `degraded`였으나 이번 조회 6건은 성공했다.
-- **값 선택 원칙:** `valueType=EXPERIMENTAL`이 있을 때만 우선 선택하고, 없으면 `ESTIMATED`를 사용했다. 이번 응답에는 `valueType=EXPERIMENTAL`로 지정된 물성이 없었고, `experimentalValues` 배열에는 `valueType=EVIDENCE`/`evidenceType=UNSPECIFIED` 항목이 있었다. 출처 설명에는 “calculated”, “slope analogy” 등이 포함돼 있어 이를 실험 측정값으로 바꾸어 부르지 않고 별도 항목으로 남겼다. 상태 판정표의 비교 기준은 EPI 응답의 `estimatedValue`다.
-- 아래 표에서 ASKCOS 비교 온도는 1순위 예측값인 43.65 °C를 사용했다.
+운전 온도 대비 상태 판정을 정리하면 다음과 같다.
 
-| 물질 | CAS | 융점(°C, 선택값: ESTIMATED) | 끓는점(°C, 선택값: ESTIMATED) | EPI EVIDENCE 융점/끓는점(°C) | ASKCOS 온도(°C) | 온도에서 상태(ESTIMATED 기준) |
-|---|---|---:|---:|---|---:|---|
-| p-아미노페놀 | 123-30-8 | 53.57 | 241.84 | 187.5 / 284.0 | 43.65 | 고체(43.65 < 융점) |
-| 아세트산 무수물 | 108-24-7 | -95.10 | 52.62 | -73.0 / 139.5 | 43.65 | 액체(융점 < 43.65 < 끓는점) |
-| 아세트아미노펜 | 103-90-2 | 119.92 | 340.65 | 170.0 / 자료 없음 | 43.65 | 고체(43.65 < 융점) |
+- 1단계(약 50°C): 3-클로로-4-플루오로아닐린은 MP EVIDENCE 45.5°C로 운전 온도보다 낮아 액체 상태(용융)로 존재한다. 반응물 2(추정 MP 137.86°C)는 운전 온도보다 높아 고체 상태로 존재하므로 용매 내 용해도·현탁(슬러리) 확인이 필요하다.
+- 2단계(약 87°C): 중간체 페놀은 추정 MP 194.20°C가 운전 온도보다 높아 고체 상태로 존재하므로 용매 내 용해도·현탁(슬러리) 확인이 필요하다. 4-(3-클로로프로필)모폴린은 추정 MP 31.44°C가 운전 온도보다 낮아 액체 상태로 존재한다.
 
-- **EVIDENCE 값 설명(원문 분류 유지):**
-  - p-아미노페놀 융점 187.5 °C: “Physprop calculated - based upon VP / Water Sol data”
-  - 아세트산 무수물 융점 -73.0 °C: “Ester slope analogy”
-  - 아세트아미노펜 융점 170.0 °C: “-N-C(=O) type slope analogy”
-  - 다른 EVIDENCE 끓는점: 284.0 °C, 139.5 °C (evidenceType UNSPECIFIED)
+EVIDENCE/ESTIMATED 차이는 위 표에서 병기했고, ESTIMATED만으로 결론을 내리지 않았다.
 
-**온도·상태 비교 결론:** ASKCOS 1순위 예측 온도 43.65 °C에서 p-아미노페놀과 아세트아미노펜은 ESTIMATED 융점보다 낮아 고체, 아세트산 무수물은 액체 범위로 추정된다. 다만 이 값은 EPI Suite 추정값이며, ASKCOS 온도는 모델 예측이므로 실험 온도를 확정하는 근거가 아니다. 43.65 °C에서 p-아미노페놀이 고체이므로, ASKCOS 1순위처럼 용매 후보가 따로 없는 조건에서는 반응물 용해·혼합을 위한 용매 검토가 필요하다. 원본 응답 JSON과 HTTP 상태 파일은 `bonus/episuite_raw/`에 있다.
+### 6.2 MOPAC 양자화학 분석
 
-### 9.2 MOPAC 양자 계산
+게피티닙 페놀 중간체에 대해 RDKit ETKDGv3/MMFF94 3D 좌표, MOPAC v23.2.5 PM6 계산을 수행했다. 계산 환경은 mopac-23.2.5-mac이며, CHARGES 및 PM6 pKa(CHARGE=0)를 요청했다. 결과는 모두 원본 출력 파일(runs/gefitinib/bonus/mopac/intermediate_pka.out)에서 인용한다.
 
-13주차 4.3 절차를 적용했다: 3D 중성 구조에 대해 먼저 `CHARGES`를 돌리고 이상 전하가 없음을 확인한 뒤, `PM6 pKa CHARGE=0`으로 O–H 수소의 pKa를 계산했다. 3D 좌표는 RDKit ETKDG/MMFF94로 준비했고, 아세트아미노펜은 제공된 conformer를 MMFF94로 정리했다. pKa는 실험값이 아니라 계산 추정값이다. 두 물질 모두 CHARGES에서 “NO CHARGES FOUND.”가 확인됐고, pKa 계산은 `JOB ENDED NORMALLY`로 종료됐다(exit code 0).
+- 종료 상태: JOB ENDED NORMALLY
+- PM6 pKa (분자 내 유일한 hydroxyl 수소 1개(Atom 33, 6번 페놀성 O–H)에 대해 계산된 값): 8.225
+- 최종 생성열: -51.88054 kcal/mol (-217.06819 kJ/mol)
+- HOMO/LUMO 에너지(eV): -8.789 / -1.128
+- 분자량(계산): 319.7222
+- 점군: C1
 
-| 물질 | CHARGES 결과 | pKa 입력 | pKa 출력 | pKa(O–H H 원자 번호) | 종료 상태 |
-|---|---|---|---|---:|---|
-| p-아미노페놀 | NO CHARGES FOUND. | mopac/p_aminophenol_pka.mop | mopac/p_aminophenol_pka.out | 9.786 (H atom 13) | 두 실행 모두 exit code 0; pKa 작업 JOB ENDED NORMALLY |
-| 아세트아미노펜 | NO CHARGES FOUND. | mopac/acetaminophen_pka.mop | mopac/acetaminophen_pka.out | 9.495 (H atom 12) | 두 실행 모두 exit code 0; pKa 작업 JOB ENDED NORMALLY |
+`intermediate_pka.out`의 PM6 pKa 섹션에는 가장 산성 수소의 pKa가 다음과 같이 기재되어 있다.
 
-- CHARGES 원본 입출력은 `mopac/p_aminophenol_charges.mop/.out`, `mopac/acetaminophen_charges.mop/.out`에 있다. CHARGES가 “JOB STOPPED HERE BECAUSE KEYWORD `CHARGES` WAS USED”로 끝나는 것은 전하만 출력하고 계산을 멈추는 해당 키워드의 정상 동작이다.
-- 아세트아미노펜 O–H pKa(9.495)는 p-아미노페놀(9.786)보다 계산상 약 0.29 낮다. 두 값의 차이는 모델 기반 비교이며, 이 계산만으로 실험 조건에서의 반응성이나 선택성을 확정하지 않는다.
-- MOPAC 출력에는 Intel MKL SSE4.2 사용 중단 예정 경고가 있었지만, 계산은 모두 정상 종료했다.
+```
+       GEOMETRY OPTIMISED USING EIGENVECTOR FOLLOWING (EF).
+       SCF FIELD WAS ACHIEVED
 
-### 9.3 2D 구조 및 반응식 이미지
+                     PM6 CALCULATION
 
-- 아세트아미노펜, p-아미노페놀, 아세트산 무수물의 RDKit 2D 이미지를 보고서에서 사용했다(각각 `bonus/acetaminophen_2d.png`, `bonus/p_aminophenol_2d.png`, `bonus/acetic_anhydride_2d.png`).
-- 부산물 아세트산까지 포함한 정방향 반응식 2D 도식을 본문에 삽입했다(`bonus/forward_reaction_scheme.png`).
-- 이미지 용량이 커지지 않도록 너비만 제한하고 삽입했으며, 원본 파일은 수정하지 않았다.
+            FINAL HEAT OF FORMATION =        -51.88054 KCAL/MOL
 
-### 9.4 3D 접근성 및 CPK 접근성 관찰
+                            pKa for hydroxyl hydrogens
 
-3D SDF 파일(`bonus/3d_structures/p_aminophenol.sdf`, `bonus/3d_structures/acetic_anhydride.sdf`, `bonus/3d_structures/acetaminophen.sdf`)은 구조 입력으로서 존재한다. 이번 프로젝트에서는 학교 Windows PC의 Discovery Studio Visualizer에서 아세트산 무수물과 p-아미노페놀의 CPK 공간 채움 모형을 캡처했고, 그 결과 이미지를 `bonus/`에 저장했다. 실제 존재하는 캡처 파일만 아래에 삽입한다.
+                        Sorted by pKa       Sorted by atom
+                        Atom      pKa       Atom      pKa
+                          33      8.225       33      8.225
+```
 
-- **아세트산 무수물 — CPK 모형(반응 중심 카보닐 탄소 청록색 표시)**
+`.out` 원문의 PM6 pKa 항목 제목이 "pKa for hydroxyl hydrogens"이고 계산 대상 행이 Atom 33, pKa=8.225 하나뿐이므로, 이 계산은 분자 내 유일한 hydroxyl 수소 1개(Atom 33, 6번 페놀성 O–H)를 대상으로 계산된 값이다. Atom 33의 O–H는 6번 위치의 페놀성 산소인 Atom 22(O)에 결합한 수소이며, pKa=8.225는 그 6번 페놀성 O–H에 해당한다.
 
-![아세트산 무수물 CPK 모형](../runs/acetaminophen/bonus/acetic_anhydride_cpk.png)
+PM6 pKa=8.225는 계산된 값이며 실험 측정값이 아님을 명확히 구분한다. 페놀성 O–H의 산성도가 중간 정도(pKa 약 8.2)임을 시사하므로, 2단계 염기 선택(K2CO3 등, pKa 약 10.3의 탄산 계)과 화학적으로 연계된다. 즉 약염기 K2CO3로도 페놀성 O–H의 상당 부분을 탈양성자화할 수 있는 범위이며, Williamson O-알킬화에서 알콕사이드 친핵체 생성이 타당함을 뒷받침한다. 다만 이 값은 PM6 근사이므로 절대적 실험 예측으로 사용하지 않는다.
 
-- **p-아미노페놀 — CPK 모형(아민기·페놀기 노출)**
+### 6.3 3D 입체 접근성 분석
 
-![p-아미노페놀 CPK 모형](../runs/acetaminophen/bonus/p_aminophenol_cpk.png)
+중간체 페놀의 3D SDF가 준비되어 있으며, 실제 존재하는 CPK 캡처 이미지(intermediate_phenol_cpk.png)와 스틱 이미지(intermediate_phenol_stick.png)를 아래에 제시한다. 또한 반응물 3(4-(3-클로로프로필)모폴린)의 CPK 캡처 이미지(reactant3_morpholine_cpk.png)도 실제 존재하므로 함께 제시한다. 이미지에서 페놀성 O-H 부위는 분자 외곽에 노출되어 있어, 2단계 Williamson 에터화에서 염기에 의한 탈양성자화 및 알킬화 친핵체 접근이 구조적으로 가능한 배치임을 시각적으로 확인할 수 있다. 산출되지 않은 원자 간 거리·좌표·주변 원자 수는 임의로 기재하지 않는다.
 
-- **참고: 아세트산 무수물 막대 모형**
+![중간체 페놀 CPK](figures/intermediate_phenol_cpk.png)
+![중간체 페놀 스틱](figures/intermediate_phenol_stick.png)
+![반응물 3 (4-(3-클로로프로필)모폴린) CPK](figures/reactant3_morpholine_cpk.png)
 
-![아세트산 무수물 막대 모형](../runs/acetaminophen/bonus/acetic_anhydride_stick.png)
+### 6.4 하네스별 결과 비교 분석
 
-- **참고: p-아미노페놀 막대 모형**
+동일 SKILL.md(`ai-synthesis-evidence-report`)와 `runs/gefitinib/` 원본 데이터를 사용해 OpenCode(Solar Pro 4)와 Codex CLI 두 하네스에서 최종 보고서를 생성해 비교했다. 아래 표의 OpenCode 8쪽 / Codex 5쪽은 **SKILL.md 보강 및 추가 분석 반영 전, 동일 SKILL.md를 각 하네스에서 실행해 얻은 기준본**의 분량 비교이며, 본 최종 제출본은 SKILL.md 보강 및 1단계 팩트체크 결과를 반영해 Solar Pro 4로 처음부터 전체 재생성한 결과다.
 
-![p-아미노페놀 막대 모형](../runs/acetaminophen/bonus/p_aminophenol_stick.png)
+| 항목 | OpenCode (Solar Pro 4) 기준본 | Codex CLI 기준본 |
+|------|------------------------|------------------|
+| PDF 페이지 수 | 8쪽 | 5쪽 |
+| 추출 총 글자 수 | 12,973자 | 7,302자 |
+| 추출 총 줄 수 | 543줄 | 272줄 |
+| 본문 Markdown 분량(보고용 기준) | 309줄 | 129줄 |
+| 첫 H1 제목 | 게피티닙 AI 유기합성 최종 보고서 | 게피티닙 AI 합성 경로·조건 평가 보고서 |
 
-관찰 내용(실제 캡처 이미지에서 확인된 시각적 노출만 기술):
+핵심 수치 및 실패 기록의 충실도는 다음과 같다.
 
-- 아세트산 무수물은 반응 중심 카보닐 탄소(청록색 표시)가 주변 메틸기와 산소 사이로 표면이 드러나 있어, 다른 분자나 친핵체가 접근할 수 있는 방향이 보인다.
-- p-아미노페놀은 아민 질소(-NH2, 파란색)와 페놀 산소(-OH, 빨간색)가 벤젠 고리 양쪽 바깥으로 노출되어 있고, 뚜렷한 입체 가려짐은 보이지 않는다.
-- 이번 관찰은 Discovery Studio Visualizer의 CPK 공간 채움 모형 캡처 이미지를 기준으로 한 시각적 확인이며, 별도 원자 거리(Å) 측정이나 주변 원자 개수 세기는 수행하지 않았다. 따라서 임의의 거리·개수·서식을 넣어 기술하지 않는다. CPK 접근성 판단은 실제 캡처 이미지에서 확인된 표면 노출 여부만 기준으로 하며, 이 관찰만으로 반응성이나 선택성을 확정하지는 않는다.
+| 항목 | OpenCode 기준본 | Codex CLI 기준본 |
+|------|----------|-----------|
+| AiZynthFinder top state score | 0.9940 | 0.9940 |
+| SynthEx 실행 상태 | failed | 실패 |
+| SynthEx 실패 범주 | ValueError (change_bond_order, 원자 8·4 사이 결합 없음) | ValueError (원자 8과 4 사이 결합이 없는데 결합차수 변경 시도) |
+| SynthEx exit_code | 2 | 2 |
+| 1단계 1순위 용매 | 아이소프로판올(i-PrOH) | 아이소프로판올 |
+| 2단계 1순위 용매 | DMF | DMF |
+| 2단계 1순위 염기 | K2CO3 | K2CO3 |
+| Yield-BERT 대조군 MAE | 4.86%p | 4.86%p |
+| DRFP + XGBoost 대조군 MAE | 1.65%p | 1.65%p |
+| MOPAC PM6 pKa | 8.225 | 8.225 |
+| EPI Suite EVIDENCE/ESTIMATED 병기 | 별도 열로 병기 | 셀 안에서 병기 |
 
----
+두 하네스 간 주요 차이는 다음과 같다.
 
-## 10. 재현성 정보
+- 실행 조건 및 모델 차이: OpenCode 기준본은 Solar Pro 4로 실행했고, Codex CLI 기준본은 Codex 계정 기본 모델로 실행했다. 따라서 분량·표 크기·서술 밀도 차이에는 하네스 동작 차이와 사용된 LLM 모델 차이가 함께 반영된다.
+- 화면·서식과 화학 명칭 차이: OpenCode 기준본 1장은 게피티닙 측쇄를 잘못 "3-클로로-N-모폴릴프로필 에터 사슬"로 서술했으나, Codex 기준본은 "3-모폴리노프로폭시기"로 서술해 구조적으로 정확했다. 본 최종본은 SKILL.md 보강 및 재생성으로 1장 측쇄 명칭을 정정해 "3-모폴리노프로폭시기"로 통일했다.
+- 표 크기: OpenCode 기준본은 3장 조건 비교표에 ASKCOS·Parrot 각 후보의 보조 시약(TBAI, 물, HCl 등)을 행별로 모두 표기했고, 4장 수율 대조군 6행 표, 8장 재현성 5열 표를 유지했다. Codex 기준본은 1순위 두 모델만 열로 비교하고 대조군 6행 표는 넣지 않았으며, 8장은 3열 표로 축약했다. SKILL.md 규칙 의도 측면에서는 OpenCode 기준본이 보조 시약 전체 표기·대조군 행 표 유지 취지에 더 부합한다.
 
-**대상 분자:** 아세트아미노펜, SMILES `CC(=O)Nc1ccc(O)cc1`, CAS 103-90-2  
-**원본 한 줄 파일:** `runs/acetaminophen/target.smi`
+## 7장. AI 모델 성능 평가 및 한계점 종합
 
-**역합성(AiZynthFinder):** 버전 4.4.1, 명령 참조는 `aizynthfinder/manifest.json`과 `run.log`, 결과 원문은 `routes.json`, `stats.json`, `config-course.yml`, `asset-manifest.json`에 있다. 자산 체크섬은 `manifest.json`의 assets 항목에 기록돼 있다.
+### 7.1 AI 모델별 성능 평가 및 한계
 
-**SynthEx:** `synthex/run2/manifest.json`(실패 상태, failure 항목, config, 코드 리비전, 의존성 버전), `synthex/run2/strategies.json`, `synthex/execution2.log`(종료코드 2). 제공자는 OpenAI 호환 프로필, 모델은 Solar Pro 4. API 키는 환경 변수에만 보관했고 보고서에는 포함하지 않았다.
+- AiZynthFinder: 2단계 경로를 성공적으로 해결했으며, top state score 0.9940, 출발물질 3종 모두 ZINC stock에 존재. 단, ZINC stock 존재는 실험적 실현성·수율을 보장하지 않는다. 또한 알려진 문헌 경로는 6-OH를 아세틸기 등으로 보호한 뒤 4-클로로퀴나졸린과 아닐린을 커플링하고 탈보호 후 알킬화하는 방식인 반면, 모델 경로는 유리 페놀 상태의 4-Cl 퀴나졸린을 직접 반응시켜 자기반응·O-아릴화 등 부반응 위험이 존재한다. 반대로 1단계 i-PrOH(약 50°C) 및 2단계 K2CO3/DMF(약 87°C) 조건은 문헌에서 흔히 쓰이는 SNAr 및 Williamson O-알킬화 용매·염기·온도 관행과 유사하므로, 조건 모델의 타당성은 이러한 관행과의 정합성으로 뒷받침된다.
+- SynthEx: 전략 생성까지는 성공했으나, LLM이 실제 표적과 다른 피리도피리미딘계 스캐폴드를 제안하는 화학 환각이 발생했고 Route Builder에서 그래프 편집 오류(exit_code=2)로 실패했다. 완성된 경로를 임의로 생성하지 않았다.
+- ASKCOS v2 FP: 두 단계 모두 조건을 제시했고, 온도는 Kelvin → °C 변환을 명시했다. Parrot과 달리 온도를 예측한다. 모델 점수는 수율이 아니다.
+- Parrot: 용매/시약 예측은 수행했으나, USPTO 추론 설정(use_temperature: false)으로 온도를 예측하지 않는다.
+- 수율 모델: 두 모델 모두 Buchwald-Hartwig Pd-촉매 HTE 도메인 기준으로 학습되었으며, 본 표적 반응(SNAr, 에터화)은 도메인 밖이므로 참고용·적용 범위 밖으로 표기했다. 실제로 1단계 참조 추론값이 Yield-BERT 13.24%와 DRFP+XGBoost 60.75%로 약 47.5%p나 크게 갈리며, 이는 학습 도메인 밖 반응에서 수율 예측값을 신뢰할 수 없음을 보여 주는 직접적 증거다. DRFP+XGBoost는 원본 학습 분할 문서화가 불충분해 MAE 1.65%p(전체 홀드아웃 MAE 2.01%p)를 과신하지 않는다.
 
-**ASKCOS v2 FP:** 원본 응답은 `results/askcos_raw.json`, 환경·빌드·health 체크는 `results/environment_status.json`. 서비스 스타트업 접근과 엔드포인트는 저장소 README 및 `ASKCOS_SETUP.md`를 따랐다. 기본 Dockerfile 빌드 실패와 대체 빌드 검증은 환경 파일에 기록했다.
+### 7.2 시행착오 및 개선 이력
 
-**Parrot:** 환경·버전·명령은 `results/environment_status.json`의 `parrot` 항목, 실행 로그는 `results/parrot_execution.log`, 원본 CSV는 `results/parrot_raw.csv`, 입력은 `results/parrot_input.txt`, 설정은 `configs/config_inference_use_uspto.yaml` 기준의 체크포인트 구성을 사용했다.
+파이프라인 구축·검증 과정에서 실제 로그·기록에 근거한 핵심 시행착오와 개선 이력을 아래에 요약한다.
 
-**수율 모델:** Yield-BERT, DRFP 모두 적용 불가로 판정했고 수율을 생성하지 않았다. 판정 근거는 `results/yieldbert_route_results.json`, `results/drfp_route_results.json`, `results/environment_status.json`에 있다.
+| 항목 | 문제/우려 사항 | 개선·해결 |
+|------|---------------|-----------|
+| Yield-BERT 스케일 교정 | 초기 파이프라인에서 Yield-BERT 원시 raw 값을 단순 비율(×100)로 환산해 오차가 컸으며, FullCV_01 홀드아웃 대조군 검증 후 z-score 역변환 교정 필요성을 확인함 | FullCV_01 홀드아웃 대조군 MAE 4.86%p 검증 후 z-score 역변환(clip(raw * std + mean, 0, 100)) 교정 적용; 단순 환산값을 예상 수율로 제시하지 않음 |
+| 1단계 SNAr 도메인 재판정 | 초기 검토에서 1단계를 Buchwald-Hartwig C–N 커플링으로 분류해 수율 적용 후보로 볼 여지가 있었으나, 반응 메커니즘을 재확인한 결과 촉매 없는/산 매개 SNAr에 해당함을 확인함 | 1단계를 수율 도메인 밖(미채택)으로 판정하고 참고용·적용 범위 밖(수율 미채택)으로 표기 |
+| SynthEx 환각·실패 보존 | SynthEx가 퀴나졸린과 다른 피리도[2,3-d]피리미딘계 스캐폴드를 제안하고 Route Builder에서 ValueError(exit_code=2) 발생 | 전략을 화학 검토한 결과 실제 표적 스캐폴드와 불일치를 확인해 화학 환각으로 기록, Route Builder 오류 메시지와 exit_code를 원본 그대로 보존하고 완성 경로를 임의 생성하지 않음 |
+| 보고서 생성 오류 및 SKILL 개선 | 초기 렌더링에서 SMILES 오역(측쇄 명칭에 Cl 잔류), 바닥글 제목 하드코딩, 이탈기 명칭 오기, Codex 읽기 전용·파일 격리 문제로 인한 생성 오류가 발생함 | SKILL.md에 최종 생성물 SMILES 일치 규칙, 인라인 기호 제거 규칙, 바닥글 자동 추출 규칙, 생략 표현 금지 규칙을 보강하고 렌더러에서 첫 H1 제목을 바닥글로 자동 사용하도록 개선해 해결. 본 최종본은 해당 보강 후 처음부터 전체 재생성한 결과이며, 수동 편집이 아니라 SKILL.md 보강·재생성으로 오류를 해결함 |
+| macOS ARM64 환경 설정 | XGBoost libomp, SimpleTransformers 추론, EPI Suite API 등 ARM64/macOS 환경에서 빌드·추론 관련 문제가 발생함 | Apple Silicon용 OpenMP 라이브러리 연결, conda 환경 구성, EPI Suite API 엔드포인트 호출 방식 등을 조정해 각 도구의 실행·추론·API 쿼리를 완료 |
 
-**가산점 원본 파일:**
+## 8장. 재현성 정보 (사용한 모델과 저장소)
 
-- EPI Suite: `bonus/episuite_results.md`, `bonus/episuite_raw/*.json`, `*.http_status.txt`
-- MOPAC: `bonus/mopac_summary.md`, `bonus/mopac/*.mop`, `bonus/mopac/*.out`
-- 2D 이미지: `bonus/acetaminophen_2d.png`, `bonus/p_aminophenol_2d.png`, `bonus/acetic_anhydride_2d.png`, `bonus/forward_reaction_scheme.png`
-- 3D SDF: `bonus/3d_structures/*.sdf`
-- CPK·막대 모형 캡처: `bonus/acetic_anhydride_cpk.png`, `bonus/p_aminophenol_cpk.png`, `bonus/acetic_anhydride_stick.png`, `bonus/p_aminophenol_stick.png`
-- CPK 캡처 도구: 학교 Windows PC Discovery Studio Visualizer(CPK 공간 채움 모형), 입력 SDF: `bonus/3d_structures/acetic_anhydride.sdf`, `bonus/3d_structures/p_aminophenol.sdf`
-
-**원응답 보존 원칙:** 모든 모델 원시 출력(JSON/CSV/log)은 변경하지 않고 그대로 보관했으며, 본문의 표와 서술은 그 요약·해석이다. 모델 score는 수율·확률이 아니며, 수율 모델 값은 생성하지 않았다.
-
-**문서 버전 및 렌더링:** 이 보고서는 원본 텍스트 마크다운에서 렌더링했고, 최종 결과물은 `report/`에 저장했다.
-
-### 사용한 모델과 저장소
+아래는 5열 요약 표이며, 실행 상태만 기재하고 파일 경로 목록은 부록에 모은다.
 
 | 역할 | 모델 | 저장소 | 버전·설정 | 실행 |
-|---|---|---|---|---|
-| 합성 경로 | AiZynthFinder | https://github.com/MolecularAI/aizynthfinder | 4.4.1, USPTO 정책·필터, ZINC 스톡 | 실행(해결) |
-| 합성 경로 | SynthEx | https://github.com/schwallergroup/synthex/tree/submission | submission 브랜치, Solar Pro 4 | 실행(경로 단계 실패) |
-| 합성 조건 | ASKCOS context_recommender | https://gitlab.com/mlpds_mit/askcosv2/context_recommender | v2 FP, Docker(ARM64 임시 빌드), 후보 3개 | 실행 |
-| 합성 조건 | Parrot | https://github.com/wangxr0526/Parrot | USPTO 체크포인트, CPU 추론, 온도 미예측 | 실행 |
-| 산출율(수율) | Yield-BERT (rxn_yields) | https://github.com/rxn4chemistry/rxn_yields | Buchwald–Hartwig FullCV_01 체크포인트 | 적용 불가(미실행) |
-| 산출율(수율) | DRFP | https://github.com/reymond-group/drfp | Buchwald–Hartwig XGBoost 번들 모델 | 적용 불가(미실행) |
+|------|------|------|-----------|------|
+| 합성 경로(템플릿 기반) | AiZynthFinder | https://github.com/MolecularAI/aizynthfinder | USPTO 정책, 2단계 해결, top score 0.9940 | 성공 |
+| 합성 경로(LLM 에이전트) | SynthEx (submission) | https://github.com/schwallergroup/synthex/tree/submission | strategies 생성 후 Route Builder ValueError | 실패(exit_code=2) |
+| 합성 조건(온도 포함) | ASKCOS v2 context_recommender | https://gitlab.com/mlpds_mit/askcosv2/context_recommender | v2 FP, Kelvin→°C 변환, 온도 예측 | 성공 |
+| 합성 조건(시퀀스 기반) | Parrot | https://github.com/wangxr0526/Parrot | USPTO enhance checkpoint, use_temperature=false | 성공 |
+| 수율(트랜스포머 회귀) | Yield-BERT (rxn_yields) | https://github.com/rxn4chemistry/rxn_yields | FullCV_01 체크포인트, z-score 역변환, 전체 홀드아웃 MAE 4.21%p, 대조군 MAE 4.86%p | 참고용(적용 범위 밖) |
+| 수율(반응 지문+회귀) | DRFP + XGBoost | https://github.com/reymond-group/drfp | 2048비트, r=3, rings on, 전체 홀드아웃 MAE 2.01%p, 대조군 MAE 1.65%p | 참고용(적용 범위 밖) |
+
+## 부록 (Appendix)
+
+### A. 원본 데이터 파일 목록
+
+runs/gefitinib/ 아래 주요 파일의 상대 경로 목록은 다음과 같다.
+
+- target.smi
+- aizynthfinder/config-course.yml
+- aizynthfinder/routes.json
+- aizynthfinder/stats.json
+- aizynthfinder/run.log
+- synthex/run1/manifest.json
+- synthex/run1/strategies.json
+- synthex/run1/execution.log
+- synthex/run1/exit_code.txt
+- results/route_reactions.json
+- results/askcos_raw.json
+- results/parrot_raw.csv
+- results/parrot_execution.log
+- results/yieldbert_route_results.json
+- results/drfp_route_results.json
+- results/environment_status.json
+- results/harness_comparison.md
+- results/yieldbert_full_holdout_validation.json
+- results/drfp_full_holdout_validation.json
+- scripts/regenerate_gefitinib_components.py
+- bonus/episuite_summary.json
+- bonus/mopac/intermediate_pka.mop
+- bonus/mopac/intermediate_pka.out
+- bonus/mopac/intermediate_charges.mop
+- bonus/mopac/intermediate_charges.out
+- bonus/gefitinib_target_2d.png
+- bonus/gefitinib_components_2d.png
+- bonus/forward_reaction_scheme.png
+- bonus/gefitinib_target_3d.sdf
+- bonus/intermediate_phenol_3d.sdf
+- bonus/reactant1_aniline_3d.sdf
+- bonus/reactant2_quinazoline_3d.sdf
+- bonus/reactant3_morpholine_3d.sdf
+- bonus/intermediate_phenol_cpk.png
+- bonus/intermediate_phenol_stick.png
+- bonus/reactant3_morpholine_cpk.png
+
+### B. 환경·패키지 요약
+
+runs/gefitinib/results/environment_status.json에 기록된 환경 정보는 다음과 같다.
+
+- aizynth-course: Python 3.10.22, RDKit 2023.09.6, AiZynthFinder 4.4.1, XGBoost 3.2.0
+- parrot-cpu: Python 3.9.23, RDKit 2025.03.5, PyTorch 1.13.1, Transformers 4.18.0
+- synthex: Python 3.11.18, RDKit 2023.09.6
+
+### C. 모델 실행 상태 요약
+
+- AiZynthFinder: 성공 (7 solved routes; Route #1, 2 steps, state score 0.9940)
+- SynthEx: 부분적/실패 (strategies 생성; Route Builder step 1 ValueError, exit_code=2)
+- ASKCOS v2 FP: 성공 (Docker askcos-context-recommender:1.0-cpu-arm64)
+- Parrot: 성공 (parrot-cpu, USPTO enhance checkpoint)
+- Yield-BERT: 도메인 밖 참조 (BH FullCV_01 홀드아웃 대조군 MAE 4.86%p; 전체 홀드아웃 MAE 4.21%p; 게피티닙 참조만, 미채택)
+- DRFP + XGBoost: 도메인 밖 참조 (BH FullCV_01 홀드아웃 대조군 MAE 1.65%p; 전체 홀드아웃 MAE 2.01%p; 게피티닙 참조만, 미채택. 원본 학습 분할 문서화 불충분해 MAE 과신 금지)
+
+### D. 보너스 실행 상태 요약
+
+
+
+- EPI Suite: 성공 (5개 화합물 JSON 저장, https://episuite.dev/api. 반응물 2는 SMILES 제출·반환 구조 일치 확인, 반응물 3은 "4-(3-클로로프로필)모폴린"으로 명칭 통일)
+- MOPAC: 성공 (mopac-23.2.5-mac, CHARGES & PM6 pKa=8.225, pKa 수소는 Atom 33·6번 위치 페놀성 O–H; JOB ENDED NORMALLY)
+- RDKit 2D/3D: 성공 (3 PNG + 5 3D SDF 저장. gefitinib_components_2d.png·forward_reaction_scheme.png는 가독성 개선을 위해 해상도 확대 재생성 후 report/figures/에도 반영)
+- Discovery Studio 3D CPK: 수행 완료 (중간체 페놀 CPK·스틱, 반응물 3(4-(3-클로로프로필)모폴린) CPK 이미지 존재 및 report에 삽입됨)

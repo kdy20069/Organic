@@ -1,0 +1,277 @@
+{
+  "gefitinib": {
+    "cas": "184475-35-2",
+    "smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+    "mode": "submit_smiles",
+    "url": "https://episuite.dev/api/submit?smiles=COc1cc2ncnc%28Nc3ccc%28F%29c%28Cl%29c3%29c2cc1OCCCN1CCOCC1",
+    "http_status": 200,
+    "mp_bp": {
+      "meltingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 238.6974639892578,
+          "units": "celsius",
+          "path": "meltingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 238.6974639892578,
+          "units": "celsius",
+          "path": "meltingPoint.selectedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 238.6974639892578,
+          "units": "celsius",
+          "path": "fugacityModel.parameters.meltingPoint"
+        }
+      ],
+      "boilingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 555.8720703125,
+          "units": "celsius",
+          "path": "boilingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 555.8720703125,
+          "units": "celsius",
+          "path": "boilingPoint.selectedValue"
+        }
+      ]
+    }
+  },
+  "intermediate_phenol": {
+    "cas": "184475-71-6",
+    "smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+    "mode": "submit_smiles",
+    "url": "https://episuite.dev/api/submit?smiles=COc1cc2ncnc%28Nc3ccc%28F%29c%28Cl%29c3%29c2cc1O",
+    "http_status": 200,
+    "mp_bp": {
+      "meltingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 194.19534301757812,
+          "units": "celsius",
+          "path": "meltingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 194.19534301757812,
+          "units": "celsius",
+          "path": "meltingPoint.selectedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 194.19534301757812,
+          "units": "celsius",
+          "path": "fugacityModel.parameters.meltingPoint"
+        }
+      ],
+      "boilingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 460.6029968261719,
+          "units": "celsius",
+          "path": "boilingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 460.6029968261719,
+          "units": "celsius",
+          "path": "boilingPoint.selectedValue"
+        }
+      ]
+    }
+  },
+  "reactant1_aniline": {
+    "cas": "367-21-5",
+    "smiles": "Nc1ccc(F)c(Cl)c1",
+    "mode": "submit_cas",
+    "url": "https://episuite.dev/api/submit?cas=367-21-5",
+    "http_status": 200,
+    "mp_bp": {
+      "meltingPoint": [
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "meltingPoint.parameters.meltingPoint"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 227.5,
+          "units": "celsius",
+          "path": "meltingPoint.parameters.boilingPoint"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 35.371246337890625,
+          "units": "celsius",
+          "path": "meltingPoint.estimatedValue"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "meltingPoint.experimentalValues[0]"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "meltingPoint.selectedValue"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "boilingPoint.parameters.meltingPoint"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "vaporPressure.parameters.meltingPoint"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "waterSolubilityFromLogKow.parameters.meltingPoint"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "fugacityModel.parameters.meltingPoint"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 45.5,
+          "units": "celsius",
+          "path": "ecosar.parameters.meltingPoint"
+        }
+      ],
+      "boilingPoint": [
+        {
+          "type": "EVIDENCE",
+          "value": 227.5,
+          "units": "celsius",
+          "path": "boilingPoint.parameters.boilingPoint"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 231.12588500976562,
+          "units": "celsius",
+          "path": "boilingPoint.estimatedValue"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 227.5,
+          "units": "celsius",
+          "path": "boilingPoint.experimentalValues[0]"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 227.5,
+          "units": "celsius",
+          "path": "boilingPoint.selectedValue"
+        },
+        {
+          "type": "EVIDENCE",
+          "value": 227.5,
+          "units": "celsius",
+          "path": "vaporPressure.parameters.boilingPoint"
+        }
+      ]
+    }
+  },
+  "reactant2_quinazoline": {
+    "cas": "574745-97-4",
+    "smiles": "COc1cc2ncnc(Cl)c2cc1O",
+    "mode": "submit_smiles",
+    "url": "https://episuite.dev/api/submit?smiles=COc1cc2ncnc%28Cl%29c2cc1O",
+    "http_status": 200,
+    "mp_bp": {
+      "meltingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 137.86294555664062,
+          "units": "celsius",
+          "path": "meltingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 137.86294555664062,
+          "units": "celsius",
+          "path": "meltingPoint.selectedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 137.86294555664062,
+          "units": "celsius",
+          "path": "fugacityModel.parameters.meltingPoint"
+        }
+      ],
+      "boilingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 357.4337463378906,
+          "units": "celsius",
+          "path": "boilingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 357.4337463378906,
+          "units": "celsius",
+          "path": "boilingPoint.selectedValue"
+        }
+      ]
+    }
+  },
+  "reactant3_morpholine": {
+    "cas": "7357-67-7",
+    "smiles": "ClCCCN1CCOCC1",
+    "mode": "submit_smiles",
+    "url": "https://episuite.dev/api/submit?smiles=ClCCCN1CCOCC1",
+    "http_status": 200,
+    "mp_bp": {
+      "meltingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 31.4427490234375,
+          "units": "celsius",
+          "path": "meltingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 31.4427490234375,
+          "units": "celsius",
+          "path": "meltingPoint.selectedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 31.4427490234375,
+          "units": "celsius",
+          "path": "fugacityModel.parameters.meltingPoint"
+        }
+      ],
+      "boilingPoint": [
+        {
+          "type": "ESTIMATED",
+          "value": 241.13272094726562,
+          "units": "celsius",
+          "path": "boilingPoint.estimatedValue"
+        },
+        {
+          "type": "ESTIMATED",
+          "value": 241.13272094726562,
+          "units": "celsius",
+          "path": "boilingPoint.selectedValue"
+        }
+      ]
+    }
+  }
+}

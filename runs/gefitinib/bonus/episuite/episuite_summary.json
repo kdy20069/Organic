@@ -1,0 +1,47 @@
+{
+  "gefitinib": {
+    "cas": "184475-35-2",
+    "query_mode": "failed",
+    "url": "https://episuite.dev/EpiWebSuite/api/submit?smiles=COc1cc2ncnc%28Nc3ccc%28F%29c%28Cl%29c3%29c2cc1OCCCN1CCOCC1",
+    "mp_bp": {
+      "melting": [],
+      "boiling": []
+    }
+  },
+  "intermediate_phenol": {
+    "cas": "184475-71-6",
+    "query_mode": "failed",
+    "url": "https://episuite.dev/EpiWebSuite/api/submit?smiles=COc1cc2ncnc%28Nc3ccc%28F%29c%28Cl%29c3%29c2cc1O",
+    "mp_bp": {
+      "melting": [],
+      "boiling": []
+    }
+  },
+  "reactant1_aniline": {
+    "cas": "367-21-5",
+    "query_mode": "failed",
+    "url": "https://episuite.dev/EpiWebSuite/api/submit?smiles=Nc1ccc%28F%29c%28Cl%29c1",
+    "mp_bp": {
+      "melting": [],
+      "boiling": []
+    }
+  },
+  "reactant2_quinazoline": {
+    "cas": "574745-97-4",
+    "query_mode": "failed",
+    "url": "https://episuite.dev/EpiWebSuite/api/submit?smiles=COc1cc2ncnc%28Cl%29c2cc1O",
+    "mp_bp": {
+      "melting": [],
+      "boiling": []
+    }
+  },
+  "reactant3_morpholine": {
+    "cas": "7357-67-7",
+    "query_mode": "failed",
+    "url": "https://episuite.dev/EpiWebSuite/api/submit?smiles=ClCCCN1CCOCC1",
+    "mp_bp": {
+      "melting": [],
+      "boiling": []
+    }
+  }
+}

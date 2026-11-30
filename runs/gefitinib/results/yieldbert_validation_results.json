@@ -1,0 +1,92 @@
+{
+  "model": "Yield-BERT (rxn_yields)",
+  "checkpoint": "skill/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "dataset": "skill/rxn_yields/data/Buchwald-Hartwig/Dreher_and_Doyle_input_data.xlsx",
+  "sheet": "FullCV_01",
+  "train_split_n": 2767,
+  "train_mean": 32.709613,
+  "train_std": 27.162499,
+  "detected_scale": "zscore",
+  "control_mae_zscore": 4.86,
+  "control_mae_x100": 9.55,
+  "in_domain_controls": [
+    {
+      "excel_row": 3486,
+      "rxn_smiles": "FC(F)(F)c1ccc(I)cc1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.CC(C)c1cc(C(C)C)c(-c2ccccc2P(C2CCCCC2)C2CCCCC2)c(C(C)C)c1.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1ccon1>>Cc1ccc(Nc2ccc(C(F)(F)F)cc2)cc1",
+      "actual_percent": 0.0,
+      "raw": -1.157411,
+      "zscore_inverted_percent": 1.27,
+      "err_zscore": 1.27,
+      "x100_percent": 0.0,
+      "err_x100": 0.0
+    },
+    {
+      "excel_row": 3351,
+      "rxn_smiles": "CCc1ccc(Br)cc1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.CC(C)c1cc(C(C)C)c(-c2ccccc2P(C2CCCCC2)C2CCCCC2)c(C(C)C)c1.CN(C)C(=NC(C)(C)C)N(C)C.COC(=O)c1ccno1>>CCc1ccc(Nc2ccc(C)cc2)cc1",
+      "actual_percent": 4.89,
+      "raw": -0.932542,
+      "zscore_inverted_percent": 7.38,
+      "err_zscore": 2.49,
+      "x100_percent": 0.0,
+      "err_x100": 4.89
+    },
+    {
+      "excel_row": 3251,
+      "rxn_smiles": "Clc1ccccn1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P([C@]23C[C@H]4C[C@H](C[C@H](C4)C2)C3)[C@]23C[C@H]4C[C@H](C[C@H](C4)C2)C3)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.c1ccc2oncc2c1>>Cc1ccc(Nc2ccccn2)cc1",
+      "actual_percent": 20.0,
+      "raw": -0.066655,
+      "zscore_inverted_percent": 30.9,
+      "err_zscore": 10.9,
+      "x100_percent": 0.0,
+      "err_x100": 20.0
+    },
+    {
+      "excel_row": 3779,
+      "rxn_smiles": "CCc1ccc(Br)cc1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P([C@]23C[C@H]4C[C@H](C[C@H](C4)C2)C3)[C@]23C[C@H]4C[C@H](C[C@H](C4)C2)C3)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CN(C)C(=NC(C)(C)C)N(C)C.CCOC(=O)c1cc(OC)no1>>CCc1ccc(Nc2ccc(C)cc2)cc1",
+      "actual_percent": 39.03,
+      "raw": 0.305788,
+      "zscore_inverted_percent": 41.02,
+      "err_zscore": 1.98,
+      "x100_percent": 30.58,
+      "err_x100": 8.45
+    },
+    {
+      "excel_row": 3431,
+      "rxn_smiles": "CCc1ccc(Br)cc1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.CC(C)c1cc(C(C)C)c(-c2ccccc2P(C2CCCCC2)C2CCCCC2)c(C(C)C)c1.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.Cc1cc(C)on1>>CCc1ccc(Nc2ccc(C)cc2)cc1",
+      "actual_percent": 61.73,
+      "raw": 0.852955,
+      "zscore_inverted_percent": 55.88,
+      "err_zscore": 5.85,
+      "x100_percent": 85.3,
+      "err_x100": 23.57
+    },
+    {
+      "excel_row": 3902,
+      "rxn_smiles": "Ic1ccccn1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.CC(C)c1cc(C(C)C)c(-c2ccccc2P(C(C)(C)C)C(C)(C)C)c(C(C)C)c1.CN1CCCN2CCCN=C12.CCOC(=O)c1cc(C)no1>>Cc1ccc(Nc2ccccn2)cc1",
+      "actual_percent": 99.62,
+      "raw": 2.21786,
+      "zscore_inverted_percent": 92.95,
+      "err_zscore": 6.67,
+      "x100_percent": 100.0,
+      "err_x100": 0.38
+    }
+  ],
+  "gefitinib_out_of_domain_reference": [
+    {
+      "label": "Step 1 (Gefitinib SNAr C-N)",
+      "reaction_smiles": "Nc1ccc(F)c(Cl)c1.COc1cc2ncnc(Cl)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O",
+      "applicable_as_yield_prediction": false,
+      "status": "참고용·적용 범위 밖(수율 미채택)",
+      "raw_output": -0.716608,
+      "converted_percent_reference_only": 13.24
+    },
+    {
+      "label": "Step 2 (Gefitinib O-alkylation)",
+      "reaction_smiles": "ClCCCN1CCOCC1.COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O>>COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+      "applicable_as_yield_prediction": false,
+      "status": "참고용·적용 범위 밖(수율 미채택)",
+      "raw_output": -0.563103,
+      "converted_percent_reference_only": 17.41
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "index": 0,
+  "target": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+  "search_time": 10.8972580433,
+  "first_solution_time": 5.4504268169,
+  "first_solution_iteration": 40,
+  "number_of_nodes": 636,
+  "max_transforms": 6,
+  "max_children": 39,
+  "number_of_routes": 181,
+  "number_of_solved_routes": 7,
+  "top_score": 0.9940398539,
+  "is_solved": true,
+  "number_of_steps": 2,
+  "number_of_precursors": 3,
+  "number_of_precursors_in_stock": 3,
+  "precursors_in_stock": "ClCCCN1CCOCC1, COc1cc2ncnc(Cl)c2cc1O, Nc1ccc(F)c(Cl)c1",
+  "precursors_not_in_stock": "",
+  "precursors_availability": "zinc;zinc;zinc",
+  "policy_used_counts": {
+    "uspto": 635
+  },
+  "profiling": {
+    "expansion_calls": 462,
+    "reactants_generations": 1666,
+    "iterations": 100
+  },
+  "stock_info": {
+    "ClCCCN1CCOCC1": [
+      "zinc"
+    ],
+    "COc1cc2ncnc(Cl)c2cc1O": [
+      "zinc"
+    ],
+    "Nc1ccc(F)c(Cl)c1": [
+      "zinc"
+    ],
+    "COc1cc2nc[nH]c(=O)c2cc1OC(C)=O": [
+      "zinc"
+    ],
+    "COc1cc2ncnc(Cl)c2cc1OC": [
+      "zinc"
+    ],
+    "BrCCCN1CCOCC1": [
+      "zinc"
+    ],
+    "CCOC(=O)CBr": [
+      "zinc"
+    ],
+    "C1COCCN1": [
+      "zinc"
+    ],
+    "ClCCCBr": [
+      "zinc"
+    ]
+  }
+}
