@@ -3,6 +3,7 @@
 - **대상 분자:** 게피티닙 (Gefitinib, CAS: 184475-35-2, MW: 446.91)
 - **Canonical SMILES:** `COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1`
 - **최종 제출 보고서:** `report/report.pdf` (14쪽), `report/report.docx`, `report/report.md`
+- **재현 실행 설정:** `upstage/solar-pro4` (`reasoning effort: max`, `context: 524288`, `output: 131072`)
 - **재현 기준 스킬:** `skill/ai-synthesis-evidence-report/SKILL.md` (`ai-synthesis-evidence-report`)
 
 이 저장소는 `ai-synthesis-evidence-report` 스킬 규칙에 따라 6개 유기합성 AI 모델(역합성·반응 조건·수율 예측)과 보너스 분석(EPI Suite, MOPAC PM6, RDKit 2D/3D, Discovery Studio 3D CPK/스틱, 하네스 비교)을 실행하고, 원본 출력 파일만 근거로 최종 보고서를 재현할 수 있도록 정리한 기말 프로젝트 저장소입니다.
