@@ -12,7 +12,7 @@ Canonical SMILES: COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1
 - SynthEx(LLM 에이전트, submission 브랜치)는 전략 생성까지 성공했으나 Route Builder에서 ValueError(exit_code=2)로 실패했고, 전략이 제안한 스캐폴드는 실제 퀴나졸린 표적과 다른 피리도피리미딘계여서 화학 환각으로 기록한다.
 - ASKCOS v2 FP와 Parrot의 1단계·2단계 조건 예측에서 1순위 용매/염기 조합을 단계별 일치 여부로 검토했으며, 1단계는 4-클로로퀴나졸린과 아닐린의 SNAr 반응이 별도 염기 없이 아이소프로판올에서 진행되며, 반응 중 생성되는 HCl이 생성물과 염을 형성할 수 있어 ASKCOS 2순위의 HCl 제시도 이러한 반응 관행과 부합한다.
 - 수율 모델(Yield-BERT, DRFP+XGBoost)은 본 표적 반응이 Buchwald-Hartwig Pd-촉매 C–N 결합 HTE 도메인 밖이므로 참고용·적용 범위 밖(수율 미채택)으로 판정했다. 실제로 1단계 참조 추론값이 Yield-BERT 13.24%와 DRFP+XGBoost 60.75%로 약 47.5%p나 크게 갈리며, 이는 학습 도메인 밖 반응에서 수율 예측값을 신뢰할 수 없음을 보여 주는 직접적 증거다.
-- 보너스 분석으로 EPI Suite 물성(5개 화합물 상태 판정), MOPAC PM6 pKa=8.225(계산 대상은 hydroxyl 수소 1개, Atom 33, 6번 위치 페놀성 O–H), 3D CPK·스틱 캡처 이미지를 포함했다.
+- 보너스 분석으로 EPI Suite 물성(5개 화합물 상태 판정), MOPAC PM6 pKa=8.225(계산 대상은 hydroxyl 수소 1개, Atom 33, 6번 위치 페놀성 O–H), Discovery Studio Visualizer로 생성한 3D CPK·스틱 캡처 이미지를 포함했다.
 
 ## 1장. 대상 물질 선정 배경 및 구조 특성
 
@@ -109,7 +109,7 @@ Nc1ccc(F)c(Cl)c1 + COc1cc2ncnc(Cl)c2cc1O >> COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1O
 | 1 | Parrot top-2 | 에탄올(EtOH) | 없음 | 온도 미예측 | -2.405 | 용매 불일치 |
 | 1 | ASKCOS v2 FP top-3 | 아이소프로판올(i-PrOH) | 없음, 다이에틸 에터(Et2O) 보조 | 48.6°C (321.77 K) | 0.0271 | 하단 참고 |
 
-ASKCOS v2 FP는 정반응 조건 예측 단계에서 온도와 시약을 함께 제시하고, Parrot은 USPTO enhance 체크포인트로 용매를 예측하되 온도 설정은 꺼져 있어 온도를 출력하지 않는다. 두 모델 모두 1순위 용매로 아이소프로판올을 제시했으므로 1단계 용매는 "일치"로 기술한다.
+ASKCOS v2 FP는 정반응 조건 예측 단계에서 온도와 시약을 함께 제시하고, Parrot은 USPTO enhance 체크포인트로 용매를 예측하되 온도 설정은 꺼져 있어 온도를 출력하지 않는다. 두 모델 모두 1순위 용매로 아이소프로판올을 제시했으므로 1단계 1순위 용매 예측이 일치했다.
 
 4-클로로퀴나졸린과 아닐린의 SNAr 반응은 별도 염기 없이 아이소프로판올에서 진행되며, 반응 중 생성되는 HCl이 생성물과 염을 형성할 수 있다. ASKCOS 2순위의 염화수소(HCl) 제시는 이러한 반응 관행과 부합한다. Parrot top-1과 ASKCOS top-1이 용매를 아이소프로판올로 공유하므로, 1단계 1순위 용매는 아이소프로판올로 정리한다.
 
@@ -272,7 +272,7 @@ PM6 pKa=8.225는 계산된 값이며 실험 측정값이 아님을 명확히 구
 
 ### 6.3 3D 입체 접근성 분석
 
-중간체 페놀의 3D SDF가 준비되어 있으며, CPK 캡처 이미지(intermediate_phenol_cpk.png)와 스틱 이미지(intermediate_phenol_stick.png)를 아래에 제시한다. 또한 반응물 3(4-(3-클로로프로필)모폴린)의 CPK 캡처 이미지(reactant3_morpholine_cpk.png)도 함께 제시한다. 이미지에서 페놀성 O-H 부위는 분자 외곽에 노출되어 있어, 2단계 Williamson 에터화에서 염기에 의한 탈양성자화 및 알킬화 친핵체 접근이 구조적으로 가능한 배치임을 시각적으로 확인할 수 있다. 산출되지 않은 원자 간 거리·좌표·주변 원자 수는 임의로 기재하지 않는다.
+중간체 페놀의 3D SDF가 준비되어 있으며, Discovery Studio Visualizer로 생성한 3D CPK·스틱 캡처 이미지(intermediate_phenol_cpk.png 및 intermediate_phenol_stick.png)와 반응물 3(4-(3-클로로프로필)모폴린)의 3D CPK 캡처 이미지(reactant3_morpholine_cpk.png)를 아래에 제시한다. 이미지에서 페놀성 O-H 부위는 분자 외곽에 노출되어 있어, 2단계 Williamson 에터화에서 염기에 의한 탈양성자화 및 알킬화 친핵체 접근이 구조적으로 가능한 배치임을 시각적으로 확인할 수 있다. 본 분석은 3D CPK·스틱 시각화 기반의 정성적 입체 접근성 확인에 한정하며, 정량적 원자 간 거리 계산은 수행하지 않았다.
 
 ![중간체 페놀 CPK](figures/intermediate_phenol_cpk.png)
 ![중간체 페놀 스틱](figures/intermediate_phenol_stick.png)
@@ -338,7 +338,7 @@ PM6 pKa=8.225는 계산된 값이며 실험 측정값이 아님을 명확히 구
 
 ## 8장. 재현성 정보 (사용한 모델과 저장소)
 
-아래는 5열 요약 표이며, 실행 상태만 기재하고 파일 경로 목록은 부록에 모은다.
+본 프로젝트에서 사용한 6개 모델의 공식 저장소, 주요 설정 및 실행 상태를 아래 표에 정리했으며, 개별 원본 파일 경로는 부록 A에 수록했다.
 
 | 역할 | 모델 | 저장소 | 버전·설정 | 실행 |
 |------|------|------|-----------|------|
@@ -408,7 +408,7 @@ runs/gefitinib/results/environment_status.json에 기록된 환경 정보는 다
 - ASKCOS v2 FP: 성공 (Docker askcos-context-recommender:1.0-cpu-arm64)
 - Parrot: 성공 (parrot-cpu, USPTO enhance checkpoint)
 - Yield-BERT: 도메인 밖 참조 (BH FullCV_01 홀드아웃 대조군 MAE 4.86%p; 전체 홀드아웃 MAE 4.21%p; 게피티닙 참조만, 미채택)
-- DRFP + XGBoost: 도메인 밖 참조 (BH FullCV_01 홀드아웃 대조군 MAE 1.65%p; 전체 홀드아웃 MAE 2.01%p; 게피티닙 참조만, 미채택. 원본 학습 분할 문서화 불충분해 MAE 과신 금지)
+- DRFP + XGBoost: 도메인 밖 참조 (BH FullCV_01 홀드아웃 대조군 MAE 1.65%p; 전체 홀드아웃 MAE 2.01%p; 게피티닙 참조만, 미채택. 원본 학습 분할 문서화가 불충분해 MAE 해석 시 유의 필요)
 
 ### D. 보너스 실행 상태 요약
 
